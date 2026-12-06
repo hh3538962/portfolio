@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 export const site = {
   name: 'Muhammad Hassan',
-  urduName: 'محمد حسن',
+  urduName: 'محمد حسان',
   role: 'Product management · Business analytics',
   email: 'hh3538962@gmail.com',
   linkedin: 'https://www.linkedin.com/in/hassan-ubaid-6831b1212/',

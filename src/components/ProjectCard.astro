@@ -3,9 +3,10 @@ interface Props { p: any; i: number }
 const { p, i } = Astro.props;
 const d = p.data;
 ---
-<a href={`/work/${p.id}`} data-reveal class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] sm:p-8">
+<a href={`/work/${p.id}`} data-reveal class="group relative isolate flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] sm:p-8">
+  <span class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-0 bg-saffron/10 transition-all duration-500 group-hover:h-full" aria-hidden="true"></span>
   <div class="flex items-start justify-between gap-6 font-mono text-xs uppercase tracking-widest text-mute">
-    <span>{String(i + 1).padStart(2, '0')} / {d.kicker}</span>
+    <span><span class="text-brick">{String(i + 1).padStart(2, '0')}</span> / {d.kicker}</span>
     <span>{d.period}</span>
   </div>
   <div class="mt-10">

@@ -24,9 +24,10 @@ const loop = [
     <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-14 md:grid-cols-[1.15fr_1fr] md:pb-24 md:pt-20">
       <div>
         <p class="font-mono text-xs uppercase tracking-[.2em] text-mute" data-reveal>{site.role}</p>
-        <h1 class="mt-5 text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-7xl" data-reveal>
-          I find the problem,<br />
-          <span class="text-mute">then</span> ship <span class="relative inline-block">the fix<svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 50 2 100 7 T 198 4" stroke="#E8A33D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>.
+        <h1 data-lines class="mt-5 text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-7xl">
+          <span class="line-mask"><span>I find the</span></span>
+          <span class="line-mask"><span>problem,</span></span>
+          <span class="line-mask"><span><span class="text-mute">then</span> ship <span class="relative inline-block">the fix<svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 50 2 100 7 T 198 4" stroke="#E8A33D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>.</span></span>
         </h1>
         <p lang="ur" dir="rtl" class="urdu mt-6 w-fit text-3xl text-ink/80 sm:text-4xl" data-reveal aria-describedby="urdu-name">{site.urduName}</p>
         <span id="urdu-name" class="sr-only">Muhammad Hassan, written in Urdu</span>
@@ -38,15 +39,28 @@ const loop = [
           <a href="#contact" class="rounded-full border border-ink px-5 py-3 text-sm font-medium transition-colors hover:bg-saffron hover:border-saffron">Get in touch</a>
         </div>
       </div>
-      <div class="relative mx-auto aspect-square w-full max-w-[440px]">
+      <div data-hero-stage class="relative mx-auto aspect-square w-full max-w-[440px]">
         <div class="star-poster absolute inset-0 p-6 transition-opacity duration-700"><StarPoster /></div>
         <Hero3D client:only="react" />
       </div>
     </div>
   </section>
 
+  <!-- MARKETS TICKER -->
+  <div class="overflow-hidden border-y border-line bg-ink py-3 text-paper" aria-label="Markets I've worked on">
+    <div class="marquee font-mono text-xs uppercase tracking-[.25em]">
+      {[0, 1].map(() => (
+        <div class="flex shrink-0 items-center" aria-hidden="true">
+          {['Pakistan', 'United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Australia', 'New Zealand'].map((m) => (
+            <span class="flex items-center px-6">{m}<span class="ml-12 text-saffron">✦</span></span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
   <!-- STATEMENT -->
-  <section class="border-y border-line bg-white">
+  <section class="border-b border-line bg-fog">
     <div class="mx-auto max-w-5xl px-5 py-20 md:py-28">
       <p data-scrollfill class="text-3xl font-medium leading-[1.25] tracking-tight sm:text-4xl md:text-5xl">
         Behind every number is a person who stayed or left. I study the number, then go looking for the person.
@@ -114,12 +128,23 @@ const loop = [
     <div class="jaali pointer-events-none absolute inset-0 opacity-70"></div>
     <div class="relative mx-auto max-w-6xl px-5 py-24 md:py-32">
       <p class="font-mono text-xs uppercase tracking-[.2em] text-mute">04 · Contact</p>
-      <h2 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-7xl">Building something?<br /><span class="text-lapis">Let's talk.</span></h2>
+      <h2 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-7xl">Building something?<br /><span class="text-lapis">Let's <span class="underline decoration-brick decoration-4 underline-offset-[10px]">talk</span>.</span></h2>
       <div class="mt-10 flex flex-wrap gap-3">
         <a href={`mailto:${site.email}`} class="rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper hover:bg-lapis transition-colors">{site.email}</a>
         <a href={site.linkedin} rel="noopener" class="rounded-full border border-ink px-6 py-3.5 text-sm font-medium hover:bg-saffron hover:border-saffron transition-colors">LinkedIn ↗</a>
         <a href={site.github} rel="noopener" class="rounded-full border border-ink px-6 py-3.5 text-sm font-medium hover:bg-saffron hover:border-saffron transition-colors">GitHub ↗</a>
       </div>
+      <div class="mt-14 grid max-w-md grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+        <div class="bg-paper p-5">
+          <p class="font-mono text-xs uppercase tracking-widest text-mute">Pakistan · PKT</p>
+          <p class="mt-2 text-3xl font-semibold tabular-nums" data-clock="Asia/Karachi">--:--</p>
+        </div>
+        <div class="bg-paper p-5">
+          <p class="font-mono text-xs uppercase tracking-widest text-mute">San Francisco · PT</p>
+          <p class="mt-2 text-3xl font-semibold tabular-nums" data-clock="America/Los_Angeles">--:--</p>
+        </div>
+      </div>
+      <p class="mt-3 font-mono text-xs text-mute">Comfortable working across both.</p>
     </div>
   </section>
 </Base>

@@ -26,6 +26,13 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
     <ClientRouter />
   </head>
   <body>
+    <div class="curtain" transition:persist aria-hidden="true">
+      <div data-c="1" style="background:#E8A33D"></div>
+      <div data-c="2" style="background:#C2452D"></div>
+      <div data-c="3" class="grid place-items-center" style="background:#0B0B0C">
+        <svg data-c-star width="56" height="56" viewBox="0 0 32 32" style="opacity:0"><polygon fill="#E8A33D" points="16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.6,29 9.6,21.2 2,20.1 7.8,15 4.7,8 12.4,9.2"/></svg>
+      </div>
+    </div>
     <Header />
     <main><slot /></main>
     <Footer />
@@ -52,6 +59,9 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
         });
 
         if (reduce) return;
+
+        // Headline lines rise out of a mask on load
+        gsap.from('[data-lines] .line-mask > span', { yPercent: 110, duration: 1, ease: 'power4.out', stagger: 0.09, delay: 0.1 });
 
         // Reveal on scroll
         gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
@@ -81,7 +91,38 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
           });
         });
       }
-      document.addEventListener('astro:page-load', init);
+      // ---- Page curtain: saffron, brick, ink sweep up, then lift away ----
+      const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const layers = () => Array.from(document.querySelectorAll<HTMLElement>('.curtain > div'));
+      document.addEventListener('astro:before-preparation', (e: any) => {
+        if (reduceMotion()) return;
+        const load = e.loader;
+        e.loader = async () => {
+          const tl = gsap.timeline();
+          tl.set(layers(), { transformOrigin: 'bottom' })
+            .to(layers(), { scaleY: 1, duration: 0.45, ease: 'power3.inOut', stagger: 0.07 })
+            .to('[data-c-star]', { opacity: 1, rotate: 45, duration: 0.3 }, '-=0.15');
+          await Promise.all([tl.then(), load()]);
+        };
+      });
+      document.addEventListener('astro:after-swap', () => {
+        if (reduceMotion()) return;
+        gsap.timeline()
+          .to('[data-c-star]', { opacity: 0, rotate: 90, duration: 0.2 })
+          .set(layers(), { transformOrigin: 'top' })
+          .to(layers().reverse(), { scaleY: 0, duration: 0.5, ease: 'power3.inOut', stagger: 0.07 })
+          .set('[data-c-star]', { rotate: 0 });
+      });
+
+      // ---- Live clocks (Pakistan / San Francisco) ----
+      function clocks() {
+        document.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => {
+          el.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: el.dataset.clock }).format(new Date());
+        });
+      }
+      setInterval(clocks, 20000);
+
+      document.addEventListener('astro:page-load', () => { init(); clocks(); });
     </script>
   </body>
 </html>

@@ -7,6 +7,8 @@
   --color-line: #E4E2DA;
   --color-saffron: #E8A33D;
   --color-lapis: #1F3A93;
+  --color-brick: #C2452D;   /* Lahore Fort sandstone / Golden Gate orange */
+  --color-fog: #EEF0F2;     /* San Francisco fog */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   --font-urdu: "Gulzar", "Noto Nastaliq Urdu", serif;
@@ -40,8 +42,17 @@ body { min-height: 100dvh; }
 .case strong { font-weight: 600; }
 
 /* Page transition */
-::view-transition-old(root) { animation: 180ms ease-in both fade-out; }
-::view-transition-new(root) { animation: 320ms ease-out both fade-in; }
+/* Page transitions are drawn by the curtain in Base.astro */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+.curtain { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.curtain > div { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; }
+
+.line-mask { display: block; overflow: hidden; padding-bottom: .08em; }
+.line-mask > span { display: inline-block; }
+
+.marquee { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes fade-out { to { opacity: 0; transform: translateY(-6px); } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } }
 
