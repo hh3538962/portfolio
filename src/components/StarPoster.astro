@@ -1,0 +1,25 @@
+---
+// A {8/3} star (the geometry behind many girih / jaali tiles), drawn as SVG.
+// This is the poster shown on phones and for reduced motion, and underneath the 3D hero.
+function star(R: number, n = 8, q = 3, rot = -Math.PI / 2) {
+  const r = (R * Math.cos((Math.PI * q) / n)) / Math.cos((Math.PI * (q - 1)) / n);
+  const pts: string[] = [];
+  for (let i = 0; i < 2 * n; i++) {
+    const a = rot + (i * Math.PI) / n;
+    const rad = i % 2 === 0 ? R : r;
+    pts.push(`${(200 + rad * Math.cos(a)).toFixed(1)},${(200 + rad * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+---
+<svg viewBox="0 0 400 400" class="h-full w-full" role="img" aria-label="Eight-pointed geometric star in saffron and lapis blue">
+  <defs>
+    <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2B65A" /><stop offset="1" stop-color="#D98F1F" />
+    </linearGradient>
+  </defs>
+  <circle cx="200" cy="200" r="178" fill="none" stroke="#0B0B0C" stroke-opacity=".12" />
+  <polygon points={star(170)} fill="url(#sg)" stroke="#0B0B0C" stroke-width="1.5" stroke-linejoin="round" />
+  <polygon points={star(104, 8, 3, -Math.PI / 2 + Math.PI / 8)} fill="#1F3A93" stroke="#0B0B0C" stroke-width="1.5" stroke-linejoin="round" />
+  <polygon points={star(40, 8, 3)} fill="#FAFAF7" stroke="#0B0B0C" stroke-width="1.5" />
+</svg>

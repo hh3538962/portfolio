@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import StarPoster from '../components/StarPoster.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Hero3D from '../components/Hero3D.tsx';
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+import { experience } from '../data/experience';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft && p.data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const loop = [
+  { k: 'Listen', t: 'Find where people drop off', b: 'At GenImage, traffic was growing but many visitors left without converting. The interesting question was not more traffic but why people left.' },
+  { k: 'Think', t: 'Turn hunches into a test', b: 'In FIKR I set a plain ARIMA baseline first and made every complex model beat it under significance tests, not just on one lucky split.' },
+  { k: 'Ship', t: 'Put real work in front of reviewers', b: 'At Aden I pushed code to an open-source repo, engineers reviewed it, and I revised until it was accepted.' },
+  { k: 'Measure', t: 'Let the evidence change my mind', b: 'Cross-validation showed a final-test winner was worse than the baseline on average. I reported that instead of the flattering number.' },
+];
+---
+<Base>
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="jaali fade-mask pointer-events-none absolute inset-0"></div>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-14 md:grid-cols-[1.15fr_1fr] md:pb-24 md:pt-20">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[.2em] text-mute" data-reveal>{site.role}</p>
+        <h1 class="mt-5 text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-7xl" data-reveal>
+          I find the problem,<br />
+          <span class="text-mute">then</span> ship <span class="relative inline-block">the fix<svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 50 2 100 7 T 198 4" stroke="#E8A33D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>.
+        </h1>
+        <p lang="ur" dir="rtl" class="urdu mt-6 w-fit text-3xl text-ink/80 sm:text-4xl" data-reveal aria-describedby="urdu-name">{site.urduName}</p>
+        <span id="urdu-name" class="sr-only">Muhammad Hassan, written in Urdu</span>
+        <p class="mt-4 max-w-lg text-lg text-mute" data-reveal>
+          I'm {site.name}, a business analytics student at FAST-NUCES. I've done growth work for an AI image app, open-source work at a Y Combinator company, and I'm building a stock-forecasting system for my final-year project.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3" data-reveal>
+          <a href="/work" class="rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper transition-colors hover:bg-lapis">See the work ↓</a>
+          <a href="#contact" class="rounded-full border border-ink px-5 py-3 text-sm font-medium transition-colors hover:bg-saffron hover:border-saffron">Get in touch</a>
+        </div>
+      </div>
+      <div class="relative mx-auto aspect-square w-full max-w-[440px]">
+        <div class="star-poster absolute inset-0 p-6 transition-opacity duration-700"><StarPoster /></div>
+        <Hero3D client:only="react" />
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT -->
+  <section class="border-y border-line bg-white">
+    <div class="mx-auto max-w-5xl px-5 py-20 md:py-28">
+      <p data-scrollfill class="text-3xl font-medium leading-[1.25] tracking-tight sm:text-4xl md:text-5xl">
+        Behind every number is a person who stayed or left. I study the number, then go looking for the person.
+      </p>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <div class="flex items-end justify-between gap-6">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[.2em] text-mute">01 · Selected work</p>
+        <h2 class="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Case studies</h2>
+      </div>
+      <a href="/work" class="hidden text-sm underline decoration-saffron decoration-2 underline-offset-8 sm:block">All work →</a>
+    </div>
+    <div class="mt-10 grid gap-5 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
+      {projects.map((p, i) => <ProjectCard p={p} i={i} />)}
+    </div>
+  </section>
+
+  <!-- HOW I WORK -->
+  <section class="bg-ink text-paper">
+    <div class="mx-auto max-w-6xl px-5 py-20 md:py-28" data-loop>
+      <p class="font-mono text-xs uppercase tracking-[.2em] text-paper/60">02 · How I work</p>
+      <h2 class="mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">One loop, <span class="text-saffron">repeated</span>.</h2>
+      <div class="mt-10 flex flex-wrap items-center gap-2" role="tablist">
+        {loop.map((s, i) => (
+          <>
+            <button role="tab" data-loop-tab={String(i)} aria-selected={i === 0 ? 'true' : 'false'}
+              class="rounded-full border border-paper/30 px-4 py-2 font-mono text-sm transition-colors hover:border-saffron aria-selected:border-saffron aria-selected:bg-saffron aria-selected:text-ink">
+              {String(i + 1).padStart(2, '0')} {s.k}
+            </button>
+            {i < loop.length - 1 && <span class="text-paper/40" aria-hidden="true">→</span>}
+          </>
+        ))}
+        <span class="ml-1 text-paper/40" aria-hidden="true">↺</span>
+      </div>
+      {loop.map((s, i) => (
+        <div data-loop-panel={String(i)} hidden={i !== 0} class="mt-8 max-w-2xl">
+          <h3 class="text-2xl font-semibold">{s.t}</h3>
+          <p class="mt-3 text-lg text-paper/70">{s.b}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <p class="font-mono text-xs uppercase tracking-[.2em] text-mute">03 · Experience</p>
+    <h2 class="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Where I've worked</h2>
+    <ol class="mt-10 divide-y divide-line border-y border-line">
+      {experience.map((e) => (
+        <li class="grid gap-1 py-5 sm:grid-cols-[16rem_1fr_9rem] sm:items-baseline sm:gap-6" data-reveal>
+          <span class="font-medium">{e.org}</span>
+          <span class="text-mute">{e.role}{e.note && <span class="text-ink/60"> · {e.note}</span>}</span>
+          <span class="font-mono text-xs text-mute sm:text-right">{e.period}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="relative overflow-hidden border-t border-line bg-white">
+    <div class="jaali pointer-events-none absolute inset-0 opacity-70"></div>
+    <div class="relative mx-auto max-w-6xl px-5 py-24 md:py-32">
+      <p class="font-mono text-xs uppercase tracking-[.2em] text-mute">04 · Contact</p>
+      <h2 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-7xl">Building something?<br /><span class="text-lapis">Let's talk.</span></h2>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href={`mailto:${site.email}`} class="rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper hover:bg-lapis transition-colors">{site.email}</a>
+        <a href={site.linkedin} rel="noopener" class="rounded-full border border-ink px-6 py-3.5 text-sm font-medium hover:bg-saffron hover:border-saffron transition-colors">LinkedIn ↗</a>
+        <a href={site.github} rel="noopener" class="rounded-full border border-ink px-6 py-3.5 text-sm font-medium hover:bg-saffron hover:border-saffron transition-colors">GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+</Base>

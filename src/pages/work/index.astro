@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Work">
+  <section class="mx-auto max-w-6xl px-5 py-16 md:py-24">
+    <p class="font-mono text-xs uppercase tracking-[.2em] text-mute">Work</p>
+    <h1 class="mt-3 text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">Case studies</h1>
+    <p class="mt-4 max-w-xl text-lg text-mute">Each one is written the same way: the context, what I did, what happened, and what I'd do differently.</p>
+    <div class="mt-12 grid gap-5 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
+      {projects.map((p, i) => <ProjectCard p={p} i={i} />)}
+    </div>
+  </section>
+</Base>

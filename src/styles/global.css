@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FAFAF7;
+  --color-ink: #0B0B0C;
+  --color-mute: #6B6B66;
+  --color-line: #E4E2DA;
+  --color-saffron: #E8A33D;
+  --color-lapis: #1F3A93;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-urdu: "Gulzar", "Noto Nastaliq Urdu", serif;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body { min-height: 100dvh; }
+::selection { background: var(--color-saffron); color: var(--color-ink); }
+
+/* Urdu: Nastaliq needs tall lines and no clipping */
+.urdu { font-family: var(--font-urdu); line-height: 2.3; direction: rtl; padding-bottom: .2em; overflow: visible; }
+
+/* Quiet Mughal lattice, 1px strokes, very low opacity */
+.jaali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%230B0B0C' stroke-opacity='.05' stroke-width='1'%3E%3Cpath d='M40 0 80 40 40 80 0 40Z'/%3E%3Ccircle cx='40' cy='40' r='18'/%3E%3Cpath d='M0 0 40 40 80 0M0 80 40 40 80 80'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+.fade-mask { mask-image: linear-gradient(to bottom, #000 40%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); }
+
+/* Case-study body */
+.case { max-width: 44rem; }
+.case h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; margin: 3rem 0 1rem; letter-spacing: -0.01em; }
+.case p { font-size: 1.0625rem; line-height: 1.7; margin: 0 0 1.1rem; color: #26262a; }
+.case ul, .case ol { margin: 0 0 1.25rem 1.25rem; }
+.case ul { list-style: disc; } .case ol { list-style: decimal; }
+.case li { font-size: 1.0625rem; line-height: 1.65; margin: .35rem 0; color: #26262a; }
+.case a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-saffron); }
+.case table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .95rem; }
+.case th, .case td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid var(--color-line); }
+.case th { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--color-mute); }
+.case strong { font-weight: 600; }
+
+/* Page transition */
+::view-transition-old(root) { animation: 180ms ease-in both fade-out; }
+::view-transition-new(root) { animation: 320ms ease-out both fade-in; }
+@keyframes fade-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } }
+
+.hero3d-fade { animation: fade-in 900ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; transition: none !important; }
+}
+
+[data-hero3d] .star-poster { opacity: 0; }

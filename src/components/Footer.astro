@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+---
+<footer class="border-t border-line mt-24">
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-mute sm:flex-row sm:items-center sm:justify-between">
+    <p>© {new Date().getFullYear()} {site.name}. {site.location}.</p>
+    <p class="flex gap-5">
+      <a class="hover:text-ink" href={site.linkedin} rel="noopener">LinkedIn</a>
+      <a class="hover:text-ink" href={site.github} rel="noopener">GitHub</a>
+      <a class="hover:text-ink" href={`mailto:${site.email}`}>Email</a>
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,25 @@
+---
+import { site, hasCv, cvFile } from '../data/site';
+const path = Astro.url.pathname;
+const links = [
+  { href: '/work', label: 'Work' },
+  { href: '/influences', label: 'Influences' },
+  { href: '/about', label: 'About' },
+  { href: '/#contact', label: 'Contact', desktop: true },
+];
+---
+<header class="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+    <a href="/" class="whitespace-nowrap font-mono text-sm tracking-tight" aria-label="Home">
+      <span class="text-saffron">✦</span> muhammad hassan
+    </a>
+    <nav class="flex items-center gap-3 text-[13px] sm:gap-5 sm:text-sm">
+      {links.map((l) => (
+        <a href={l.href} class:list={['hover:text-lapis transition-colors', (l as any).desktop && 'hidden sm:inline', path.startsWith(l.href) && l.href !== '/#contact' ? 'underline decoration-saffron decoration-2 underline-offset-8' : '']}>{l.label}</a>
+      ))}
+      {hasCv && (
+        <a href={`/${cvFile}`} class="rounded-full border border-ink px-3.5 py-1.5 text-xs font-medium hover:bg-ink hover:text-paper transition-colors">CV ↓</a>
+      )}
+    </nav>
+  </div>
+</header>

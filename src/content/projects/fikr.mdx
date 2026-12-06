@@ -1,0 +1,37 @@
+---
+title: "13 forecasting models. The simplest one won."
+kicker: "Analytics & research"
+role: "Student researcher (final-year project)"
+org: "FAST-NUCES · Pakistan Stock Exchange data"
+period: "2026 – present"
+summary: "I tested whether deep learning beats classical forecasting on Pakistan's KSE-100 and KSE-30 indices. It didn't, and finding out why taught me more than a win would have."
+outcome: "No model significantly beat a plain ARIMA baseline. The project's value is the evaluation method: it caught a model that looked best on one test but was six times worse on average."
+order: 2
+tags: ["Python", "R", "ARIMA", "LSTM / GRU", "XGBoost", "Kaggle"]
+metrics:
+  - { value: "13", label: "model families compared" }
+  - { value: "3", label: "validation designs" }
+  - { value: "906 vs 5,688", label: "10-fold mean RMSE: ARIMA vs the final-test winner" }
+  - { value: "0", label: "models significantly better than ARIMA" }
+---
+
+## The question
+
+Most stock-prediction projects train a deep network, report one accuracy number and stop. A professor criticized an earlier project of mine for exactly that: the wrong models and the wrong metrics. So for my final-year project I asked a narrower question: on Pakistan's stock market, does a complex model actually beat a simple one, once you test it fairly?
+
+## What I built
+
+- Daily KSE-100 and KSE-30 data, with a structural break detected in October 2020 and handled explicitly.
+- 13 model families: ARIMA, Random Forest, XGBoost, LSTM, GRU, CNN-LSTM, Attention-LSTM, VMD-LSTM, and hybrids that let a machine-learning model correct ARIMA's errors. Each ran with and without news-sentiment features.
+- Three validation designs, including 10-fold expanding-window cross-validation, and Diebold-Mariano tests so a difference only counts if it's statistically real.
+
+## What I found
+
+1. **No model significantly beat plain ARIMA.** The best hybrids were close, but never significantly better.
+2. **Tree models can't forecast a new high.** In one test, 95% of test days were above the highest price seen in training. Random Forest and XGBoost can never predict above that ceiling, so their errors were 7 to 8 times ARIMA's.
+3. **One good test can lie.** An LSTM + XGBoost hybrid won the final test (RMSE 2,202 against ARIMA's 2,211). Across 10 folds, its average error was 5,688 against ARIMA's 906.
+4. **News sentiment didn't help consistently**, and the most complex model (VMD-LSTM) came last every time.
+
+## Why this matters for product work
+
+The same trap shows up in A/B tests and launch metrics: one flattering number, measured once, under conditions that won't hold in production. I'd rather report the boring true result and the reason behind it.

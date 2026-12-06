@@ -1,0 +1,21 @@
+---
+interface Props { p: any; i: number }
+const { p, i } = Astro.props;
+const d = p.data;
+---
+<a href={`/work/${p.id}`} data-reveal class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] sm:p-8">
+  <div class="flex items-start justify-between gap-6 font-mono text-xs uppercase tracking-widest text-mute">
+    <span>{String(i + 1).padStart(2, '0')} / {d.kicker}</span>
+    <span>{d.period}</span>
+  </div>
+  <div class="mt-10">
+    <h3 class="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{d.title}</h3>
+    <p class="mt-3 max-w-xl text-mute">{d.summary}</p>
+  </div>
+  <div class="mt-8 flex items-end justify-between gap-4">
+    <div class="flex flex-wrap gap-2">
+      {d.tags.slice(0, 4).map((t: string) => <span class="rounded-full border border-line px-2.5 py-1 text-xs">{t}</span>)}
+    </div>
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink transition-colors group-hover:bg-saffron group-hover:border-saffron">↗</span>
+  </div>
+</a>
