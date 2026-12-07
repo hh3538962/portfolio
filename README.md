@@ -1,5 +1,9 @@
 # Muhammad Hassan: portfolio
 
+My personal site: case studies, an About page, and the people whose work shaped how I think.
+
+**Live:** https://portfolio-two-nu-lkuvcz13y5.vercel.app
+
 Astro + MDX + Tailwind, with GSAP scroll animations and one Three.js hero (desktop only).
 
 ## Run it
