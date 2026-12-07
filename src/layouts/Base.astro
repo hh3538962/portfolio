@@ -118,6 +118,15 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
         story(reduce);
         if (reduce) return;
 
+        // Hand-drawn saffron underlines draw in when their chapter arrives
+        gsap.utils.toArray<SVGPathElement>('[data-draw]').forEach((path) => {
+          const len = path.getTotalLength();
+          gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, {
+            strokeDashoffset: 0, duration: 0.9, ease: 'power2.out', delay: 0.3,
+            scrollTrigger: { trigger: path.closest('[data-chapter]') || path, start: 'top 70%', once: true },
+          });
+        });
+
         // About story: photos slide in from their side
         gsap.utils.toArray<HTMLElement>('[data-slide]').forEach((el) => {
           gsap.fromTo(el, { x: el.dataset.slide === 'right' ? 60 : -60, opacity: 0 }, {

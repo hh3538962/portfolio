@@ -11,19 +11,27 @@ import murree from '../assets/about/murree.jpeg';
 import eid from '../assets/about/eid.jpeg';
 
 // Facts here come only from Hassan. Don't add any.
+// In text: **words** turn saffron, ~~words~~ get the hand-drawn underline (drawn in by Base.astro).
 const chapters = [
-  { photos: [{ src: lamp, alt: 'Hassan standing under a lamp at night on the FAST Lahore campus', place: 'FAST Lahore' }],
-    text: "Under a lamp at FAST's Lahore campus, after attending a conference. Work so far: growth and creatives at an AI image startup, open-source contributions at a Y Combinator-backed company, and a final-year project testing whether deep learning beats classical models on the Pakistan Stock Exchange." },
-  { photos: [
+  { ur: 'کام', photos: [{ src: lamp, alt: 'Hassan standing under a lamp at night on the FAST Lahore campus', place: 'FAST Lahore' }],
+    text: "Work so far: **growth and creatives** at an AI image startup, open-source code at a **Y Combinator-backed** company, and a final-year project asking whether deep learning really beats classical models on the Pakistan Stock Exchange. It didn't, and ~~finding out why~~ taught me more than a win would have." },
+  { ur: 'سوچ', photos: [
       { src: stars, alt: 'Hassan on a mountain in Skardu under a starry sky', place: 'Skardu' },
       { src: chilas, alt: 'Hassan sitting on a dark mountainside between Skardu and Chilas at night', place: 'Between Skardu and Chilas' },
     ],
-    text: 'Where I go to think.' },
-  { photos: [{ src: cat, alt: 'Hassan crouching to pet a cat in an old street in Androon Lahore', place: 'Androon Lahore' }],
-    text: "I like old streets and people's backgrounds: how upbringing and stress shape the way people think." },
-  { photos: [{ src: murree, alt: 'Hassan smiling on a sunny day in Murree', place: 'Murree' }], text: 'A sunny day in Murree. A lighter moment.' },
-  { photos: [{ src: eid, alt: 'Hassan in traditional wear on Eid ul Fitr', place: 'Eid ul Fitr' }], text: 'Eid ul Fitr, in traditional wear. Home.' },
+    heading: 'Where I go to think.',
+    text: 'This is where I step back from the numbers. Under a sky this big, problems get smaller and ~~the right question~~ gets clearer.' },
+  { ur: 'لوگ', photos: [{ src: cat, alt: 'Hassan crouching to pet a cat in an old street in Androon Lahore', place: 'Androon Lahore' }],
+    text: "I like old streets and **people's backgrounds**: how upbringing and stress shape the way people think. Good products start there, with ~~the person behind the number~~." },
+  { ur: 'دھوپ', photos: [{ src: murree, alt: 'Hassan smiling on a sunny day in Murree', place: 'Murree' }],
+    text: 'Not every day is a sprint. Some days are for slowing down and letting the sun in, then coming back to the work with ~~a clearer head~~.' },
+  { ur: 'گھر', photos: [{ src: eid, alt: 'Hassan in traditional wear on Eid ul Fitr', place: 'Eid ul Fitr' }],
+    text: 'Wherever the work takes me, I carry ~~where I come from~~. Family, Eid mornings, and the people who made me are why I care about building things for people.' },
 ];
+// Same underline path as "the fix" in the home hero
+const fmt = (t: string) => t
+  .replace(/\*\*(.+?)\*\*/g, '<span class="font-medium text-saffron-ink">$1</span>')
+  .replace(/~~(.+?)~~/g, '<span class="relative inline-block">$1<svg class="absolute -bottom-1.5 left-0 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M2 9 Q 50 2 100 7 T 198 4" stroke="#E8A33D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>');
 ---
 <Base title="About">
   <div data-story class="relative mx-auto max-w-6xl overflow-x-clip px-5 pb-16 md:pb-24">
@@ -58,8 +66,10 @@ const chapters = [
             ))}
           </div>
           <div data-reveal>
+            <p lang="ur" dir="rtl" class="urdu w-fit text-2xl text-mute">{c.ur}</p>
             <p class="font-mono text-xs text-brick">{String(i + 2).padStart(2, '0')}</p>
-            <p class="mt-3 max-w-md text-2xl leading-snug font-medium tracking-tight">{c.text}</p>
+            {c.heading && <p class="mt-3 max-w-md text-2xl leading-snug font-medium tracking-tight">{c.heading}</p>}
+            <p class="mt-3 max-w-md text-lg leading-relaxed text-ink/85" set:html={fmt(c.text)} />
           </div>
         </section>
       );
