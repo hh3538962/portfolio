@@ -1,0 +1,74 @@
+---
+// One full-screen viewer per page. Any button with data-lb-src (and data-lb-alt, optional data-lb-cap) opens it;
+// slides are every distinct image on the page, in page order. Used by CreativesGallery and Figure.
+interface Props { label?: string }
+const { label = 'Image viewer' } = Astro.props;
+---
+<dialog data-lightbox aria-label={label} class="lightbox m-0 h-full touch-pan-y max-h-none w-full max-w-none bg-transparent p-0 text-paper">
+  <div data-lb-stage class="flex h-full w-full flex-col items-center justify-center gap-4 p-4 md:p-10">
+    <img data-lb-img alt="" class="h-auto max-h-[78vh] w-auto max-w-full rounded-2xl shadow-2xl md:max-w-[80vw]" />
+    <div class="flex max-w-2xl items-center gap-4 text-center">
+      <button type="button" data-lb-prev aria-label="Previous image" class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-paper/30 hover:border-saffron hover:text-saffron">←</button>
+      <div class="text-sm text-paper/80"><span data-lb-cap></span> <span data-lb-count class="ml-1 font-mono text-xs text-paper/50"></span></div>
+      <button type="button" data-lb-next aria-label="Next image" class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-paper/30 hover:border-saffron hover:text-saffron">→</button>
+    </div>
+  </div>
+  <button type="button" data-lb-close aria-label="Close" class="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full border border-paper/30 text-lg hover:border-saffron hover:text-saffron">✕</button>
+</dialog>
+
+<script>
+  function setupLightbox() {
+    const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dlg) return;
+    const btns = [...document.querySelectorAll<HTMLElement>('[data-lb-src]')];
+    const slides: { src: string; alt: string; cap: string }[] = [];
+    const at = new Map<string, number>();
+    for (const b of btns) {
+      const src = b.dataset.lbSrc!;
+      if (!at.has(src)) { at.set(src, slides.length); slides.push({ src, alt: b.dataset.lbAlt || '', cap: b.dataset.lbCap || b.dataset.lbAlt || '' }); }
+    }
+    const im = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-lb-cap]')!;
+    const count = dlg.querySelector<HTMLElement>('[data-lb-count]')!;
+    let i = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (n: number) => {
+      i = (n + slides.length) % slides.length;
+      const s = slides[i];
+      im.src = s.src; im.alt = s.alt;
+      cap.textContent = s.cap;
+      count.textContent = `${i + 1} / ${slides.length}`;
+    };
+    // Native <dialog>: Escape closes it and focus stays trapped inside while open
+    dlg.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      opener?.focus({ preventScroll: true });
+    });
+    btns.forEach((b) => (b.onclick = () => {
+      opener = b;
+      show(at.get(b.dataset.lbSrc!)!);
+      dlg.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    }));
+    dlg.querySelector<HTMLElement>('[data-lb-prev]')!.onclick = () => show(i - 1);
+    dlg.querySelector<HTMLElement>('[data-lb-next]')!.onclick = () => show(i + 1);
+    dlg.querySelector<HTMLElement>('[data-lb-close]')!.onclick = () => dlg.close();
+    dlg.onkeydown = (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+    };
+    // Clicking the dark area (not the image or a control) closes
+    dlg.onclick = (e) => { const t = e.target as HTMLElement; if (t === dlg || t.hasAttribute('data-lb-stage')) dlg.close(); };
+    // Swipe left/right on touch screens
+    let x0: number | null = null;
+    dlg.onpointerdown = (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; };
+    dlg.onpointerup = (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+    };
+  }
+  document.addEventListener('astro:page-load', setupLightbox);
+  document.addEventListener('astro:before-swap', () => (document.documentElement.style.overflow = ''));
+</script>

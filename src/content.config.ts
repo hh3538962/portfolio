@@ -8,6 +8,8 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     kicker: z.string(),
+    // Optional small line at the very top of the case page (e.g. a disclaimer)
+    note: z.string().optional(),
     role: z.string(),
     org: z.string(),
     period: z.string(),

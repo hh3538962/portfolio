@@ -1,0 +1,46 @@
+---
+// Inline screenshot figure (one or a pair) for a case study, from src/assets/<folder>/<name>.webp.
+// Never crops: the images in a row share one height and each takes width by its own ratio.
+// A phone screenshot next to a wide one stacks on small screens, so the phone stays readable.
+// Click opens the page's Lightbox (put <Lightbox /> once in the MDX).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+type Item = { src: string; alt: string; caption: string };
+interface Props { folder: string; items: Item[] }
+const { folder, items } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/*/*.webp', { eager: true });
+const shots = items.map((it) => {
+  const f = files[`../assets/${folder}/${it.src}.webp`];
+  if (!f) throw new Error(`Figure image not found: src/assets/${folder}/${it.src}.webp`);
+  return { ...it, img: f.default, r: f.default.width / f.default.height };
+});
+const sum = shots.reduce((a, s) => a + s.r, 0);
+const rs = shots.map((s) => s.r);
+const mixed = Math.max(...rs) / Math.min(...rs) > 2;
+const card = 'block w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-saffron';
+---
+<div class="case-wide my-10" data-reveal>
+  <div class="tf-row" data-mixed={mixed || undefined} style={`--sum:${sum.toFixed(3)};--n:${shots.length}`}>
+    {shots.map((s) => (
+      <figure class="tf-item" style={`--r:${s.r.toFixed(3)}`}>
+        <button type="button" data-lb-src={s.img.src} data-lb-alt={s.alt} data-lb-cap={s.caption} aria-label={`Enlarge: ${s.alt}`} class={card}>
+          <Image src={s.img} alt={s.alt} widths={[Math.round(s.img.width / 2), s.img.width]} sizes={`(min-width: 768px) ${Math.round((1160 * s.r) / sum)}px, ${mixed ? 90 : Math.round((100 * s.r) / sum)}vw`} loading="lazy" class="h-auto w-full" />
+        </button>
+        <figcaption class="mt-2 text-sm leading-snug text-mute">{s.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<style>
+  /* --h: the shared image height to aim for; the row never gets wider than its column */
+  .tf-row { --h: 540px; display: flex; gap: 1rem; align-items: flex-start; max-width: calc(var(--h) * var(--sum) + (var(--n) - 1) * 1rem); }
+  /* grow is ratio x 100: flex-grow values summing below 1 would leave the row part-empty */
+  .tf-item { flex: calc(var(--r) * 100) 1 0; min-width: 0; margin: 0; }
+  @media (max-width: 639px) {
+    .tf-row[data-mixed] { flex-direction: column; max-width: none; }
+    .tf-row[data-mixed] .tf-item { flex: none; width: min(100%, calc(440px * var(--r))); }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+title: "ImagineArt, first session: a product teardown"
+kicker: "Product teardown"
+note: "Independent analysis from my own use. Not affiliated with ImagineArt or Vyro."
+role: "Independent analysis"
+org: "ImagineArt (Vyro)"
+period: "Dec 2026"
+summary: "I signed up fresh on web and Android, made a first image, tried video, and walked every paywall. The output is strong. The money moments are where trust leaks."
+outcome: "Six findings from my own sessions, and two experiments I'd run first."
+tags: ["Product teardown", "Activation", "Pricing & monetization", "Experiment design"]
+order: 2
+featured: true
+draft: false
+---
+
+import Figure from '../../components/Figure.astro';
+import Lightbox from '../../components/Lightbox.astro';
+
+## Context
+
+ImagineArt is Vyro's multi-model creative platform: images, video, audio, an agent and workflows, on web, iOS, Android and inside AI assistants. On 7 December 2026 I used it the way a new user would: a fresh sign-up on web and on Android, the free tier, prices in PKR. I also read public reviews on the app stores and Trustpilot to see whether what I noticed matched what other users report.
+
+## What works
+
+The output is genuinely good. On mobile I gave the agent chat a long, messy description of a café scene, and it understood it, told me what it had kept, and offered to sharpen specific details. That is a better first creation than a blank prompt box. Web checkout is also clear: one total due today, no hidden fees.
+
+<Figure folder="teardown" items={[
+  { src: 'm08-agent-chat-prompt', caption: 'A long, messy prompt…', alt: 'ImagineArt Android agent chat: a long, rambling voice-typed prompt describing a boy on a laptop in a university café and a girl watching him from two tables away' },
+  { src: 'm09-agent-chat-result', caption: '…and the agent kept every detail.', alt: 'The agent reply: a summary of the kept details, an offer to adjust the agal and her gaze angle, and the generated café image' },
+]} />
+
+## Findings
+
+### 1. The paywall and the rating prompt come before the first creation
+
+On Android, the order was: install, pick what I want to make, a "Join 10M+ Creators" paywall, then a Google Play rating prompt, and only then my first creation. A rating request before any value either annoys new users or collects ratings that don't reflect the product.
+
+<Figure folder="teardown" items={[
+  { src: 'm01-paywall-weekly-monthly', caption: 'Paywall before any creation.', alt: 'Android paywall "Join 10M+ Creators Using Imagine Pro": Basic Plan, PKR 625 / week, billed monthly as Rs 2,500' },
+  { src: 'm03-rating-prompt-before-creation', caption: 'Rating prompt, still before the first creation.', alt: 'Google Play rating sheet for ImagineArt with five empty stars, shown over the dimmed paywall' },
+]} />
+
+### 2. Prices are framed differently on every surface
+
+Mobile shows a weekly price, PKR 615 / week, for a plan billed Rs 8,000 per quarter (the monthly option shows PKR 625 / week, billed Rs 2,500 a month). Web shows "PKR 9,679 / month" for a plan that charges PKR 116,150 upfront. Each number is true, but a user comparing phone and laptop can't tell what they will actually pay.
+
+<Figure folder="teardown" items={[
+  { src: 'm02-paywall-weekly-quarterly', caption: 'Weekly price, quarterly bill.', alt: 'Android paywall, Quarterly tab: Basic Plan, PKR 615 / week, billed quarterly as Rs 8,000' },
+  { src: 'w05-checkout-total', caption: 'Monthly price, yearly bill.', alt: 'Web checkout for ImagineArt Ultimate: PKR 116,150 per year, PKR 9,679.17 / month billed annually, total due today PKR 116,150' },
+]} />
+
+### 3. A credit means something different depending on where you look
+
+The mobile Basic card says 1,500 credits is about 1,500 images, roughly one credit per image. On web, my first free image on ImagineArt 2.0 cost 25 credits (my balance went from 100 to 75), and the Ultimate card prices Nano Banana 2 at about 27 credits per image. The mobile app never shows what a generation costs, before or after. Variable cost by model is normal for a multi-model platform; showing a best-case number on the plan card and nothing at the moment of generating is what produces surprise.
+
+<Figure folder="teardown" items={[
+  { src: 'm04-basic-plan-public-1500-images', caption: 'Mobile: about 1 credit per image.', alt: 'Android Basic plan card: 1500 credits / month, about 1500 image generations and about 50 video generations a month, image generation visibility: public' },
+  { src: 'w03-web-credit-translation', caption: 'Web: about 27 credits per image.', alt: 'Web Ultimate plan card: 16,000 credits per month, about 592 images on Nano Banana 2 or about 75 videos on Seedance 2.5 Flash' },
+]} />
+
+### 4. The same plan has different allowances on web and mobile
+
+Ultimate is 15,000 credits a month on mobile and 16,000 on web. Someone who subscribes on one and works on the other has no single source of truth.
+
+<Figure folder="teardown" items={[
+  { src: 'm06-ultimate-plan-15000', caption: 'Mobile Ultimate.', alt: 'Android Ultimate plan card: 15000 credits / month, billed Rs 35,200 per quarter' },
+  { src: 'w02-web-plans-pkr', caption: 'Web plans in PKR.', alt: 'Web plan picker in PKR: Ultimate at PKR 9,679 / month billed yearly with 16,000 credits per month, Creator at PKR 23,127 / month, Enterprise on custom pricing' },
+]} />
+
+### 5. Paid Basic images are public by default
+
+The mobile Basic plan lists "Image Generation Visibility: Public" as a feature. Paying users making client work, and the teams ImagineArt is now selling to, will care about this.
+
+### 6. Free users can't try video at all
+
+The app store listing calls it an "AI Video Generator", but a free account can't make even a 4-second, 480p draft on the cheapest draft model, which exists precisely to check an idea before paying for 1080p. The answer is a plain "requires an active subscription".
+
+### Also worth noting
+
+The web home screen shows a sale banner with a countdown, a discount badge, two overlapping popups, three product modes, five creation chips, eight sidebar icons and an integrations bar, and its first suggested prompt is "Turn a rough idea into a polished pitch deck". A new user can't tell what the product is for. Connecting ImagineArt to an AI assistant also opens with "Pick a plan" before anything is made.
+
+<Figure folder="teardown" items={[
+  { src: 'w01-web-home', caption: 'Everything at once.', alt: 'ImagineArt web home: a winter sale banner with a countdown, a -32% badge, Agent / AI Toolkit / Workflow modes, creation chips, a sidebar of icons, an integrations bar and two overlapping promo popups' },
+  { src: 'w04-mcp-connected-paywall', caption: 'Connected, then a plan picker.', alt: 'After connecting to an AI assistant: "You are connected! Pick a plan to unlock every model", with Basic, Ultimate and Creator plans in PKR' },
+]} />
+
+## What other users say
+
+Public reviews point the same way. As of December 2026, ImagineArt is rated 4.3 on Google Play and 3.8 on Trustpilot, and the negative reviews cluster around trials that converted, refunds, and credit costs that didn't match the plan card, not around output quality.
+
+## What I'd test first
+
+**Experiment A: value before the paywall.** Move the mobile paywall and the rating prompt to after the first successful creation, and give every new account one free, watermarked 480p draft video.
+
+- Hypothesis: users who see a result first convert better and leave fewer angry reviews.
+- Primary metric: D7 free-to-paid conversion.
+- Secondary: time to first creation; D1 activation (an output downloaded or shared).
+- Guardrails: refund rate; store rating of prompted users vs unprompted.
+
+**Experiment B: one honest price.** One price format on every surface (the amount actually charged first, the per-month figure second), and the credit cost shown on the Generate button for the chosen model.
+
+- Metrics: refund requests per 1,000 subscriptions, billing-tagged support tickets, month-2 paid retention.
+
+As a Higgsfield user, I've seen them test a flat price across all models for a week, which tells me competitors see the same confusion.
+
+## What I couldn't verify
+
+I didn't subscribe, so I couldn't test cancellation myself; reviews say it is hard to find on web, and I'm reporting that as their claim, not mine. A winter sale was running during my session, so the yearly web prices I quote (PKR 9,679 a month, PKR 116,150 upfront) may include that discount; I couldn't confirm the regular yearly price. Everything above is from one day, 7 December 2026, and the product changes quickly.
+
+<Lightbox label="Screenshot viewer" />
