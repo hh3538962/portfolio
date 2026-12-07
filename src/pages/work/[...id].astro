@@ -11,7 +11,8 @@ const d = p.data;
 const { Content } = await render(p);
 ---
 <Base title={d.title} description={d.summary}>
-  <article>
+  <!-- inline-size container: lets wide blocks like the GenImage gallery size against the page, not the text column -->
+  <article class="[container-type:inline-size]">
     <header class="relative overflow-hidden border-b border-line">
       <div class="jaali fade-mask pointer-events-none absolute inset-0"></div>
       <div class="relative mx-auto max-w-6xl px-5 pb-12 pt-14 md:pb-16 md:pt-20">
