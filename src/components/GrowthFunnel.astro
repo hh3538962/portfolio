@@ -1,0 +1,115 @@
+---
+// "Growth funnel: which lever matters?" Illustrative model for the GenImage case study (not GenImage data).
+// Math lives in src/data/funnel.ts and is shared with the browser script. Without JS it shows the defaults.
+import { RATES, VISITORS, DEFAULTS, stages, levers, fmtN as fmt, leverSentence as sentence, leverNote } from '../data/funnel';
+
+const s = stages(DEFAULTS);
+const lv = levers(DEFAULTS);
+const names = ['Visitors', ...RATES.map((r) => r.to)];
+---
+<div class="mt-6" data-funnel>
+  <div class="inline-block rounded-full border border-saffron bg-saffron/10 px-3 py-1 text-sm font-medium">Illustrative model. These are not GenImage's numbers.</div>
+  <div class="mt-3 text-base text-ink/80">At GenImage, traffic grew but many visitors left without converting. This is the model I'd use to decide whether to fix acquisition or retention first.</div>
+
+  <div class="mt-6 grid gap-8 md:grid-cols-2">
+    <!-- Inputs -->
+    <div class="space-y-5">
+      <div>
+        <div class="flex items-baseline justify-between gap-3 text-sm">
+          <label for="fn-visitors">Monthly visitors</label>
+          <output for="fn-visitors" class="font-mono" data-fn-out="visitors">{fmt(DEFAULTS.visitors)}</output>
+        </div>
+        <input id="fn-visitors" type="range" class="fn-range" min={VISITORS.min} max={VISITORS.max} step={VISITORS.step} value={DEFAULTS.visitors} data-fn-in="visitors" aria-valuetext={`${fmt(DEFAULTS.visitors)} visitors`} />
+      </div>
+      {RATES.map((r) => (
+        <div>
+          <div class="flex items-baseline justify-between gap-3 text-sm">
+            <label for={`fn-${r.key}`}>{r.label}</label>
+            <output for={`fn-${r.key}`} class="font-mono" data-fn-out={r.key}>{r.def}%</output>
+          </div>
+          <input id={`fn-${r.key}`} type="range" class="fn-range" min={r.min} max={r.max} step="1" value={r.def} data-fn-in={r.key} aria-valuetext={`${r.def}%`} />
+        </div>
+      ))}
+      <button type="button" class="rounded-full border border-ink px-4 py-1.5 text-sm hover:border-saffron hover:bg-saffron" data-fn-reset hidden>Reset to defaults</button>
+    </div>
+
+    <!-- Funnel and result -->
+    <div>
+      <div class="space-y-3" role="list" aria-label="Funnel stages">
+        {names.map((n, k) => (
+          <div role="listitem">
+            <div class="flex items-baseline justify-between gap-3 text-sm"><span>{n}</span><span class="font-mono" data-fn-stage={k}>{fmt(s[k])}</span></div>
+            {k > 0 && (
+              <div class="mt-1 flex items-center gap-2">
+                <div class="h-2.5 flex-1 rounded-full bg-line"><div class="fn-bar h-2.5 rounded-full bg-lapis" style={`width:${DEFAULTS.rates[k - 1]}%`} data-fn-bar={k}></div></div>
+                <span class="w-28 shrink-0 whitespace-nowrap text-right font-mono text-[11px] text-mute"><span data-fn-rate={k}>{DEFAULTS.rates[k - 1]}</span>% of previous</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-6 rounded-2xl border-l-4 border-saffron bg-white p-5" aria-live="polite">
+        <div class="font-mono text-xs uppercase tracking-widest text-mute">Paying users after 30 days</div>
+        <div class="mt-1 text-4xl font-semibold tracking-tight" data-fn-result>{fmt(s[RATES.length])}</div>
+        <div class="mt-3 text-sm"><span class="font-semibold">Biggest lever:</span> <span data-fn-lever>{leverNote(lv)}</span></div>
+        <div class="mt-2 text-sm text-mute">A +10-point jump is much harder on a 5% step than on a 60% step, so read this as where the upside is, not what's easiest to move.</div>
+      </div>
+
+      <details class="mt-3 text-sm">
+        <summary class="cursor-pointer text-mute hover:text-ink">Compare every +10% lever</summary>
+        <div class="mt-2 text-mute">Each lever: 10% more visitors, or 10 more percentage points on one rate.</div>
+        <ol class="mt-2" data-fn-levers>
+          {lv.map((l) => <li>{sentence(l)}</li>)}
+        </ol>
+      </details>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fn-range { width: 100%; margin-top: .4rem; accent-color: var(--color-saffron); height: 1.75rem; cursor: pointer; }
+  .fn-range:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; border-radius: 4px; }
+  [data-fn-reset]:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) { .fn-bar { transition: width .25s ease-out; } }
+</style>
+
+<script>
+  import { RATES, DEFAULTS, stages, levers, fmtN as fmt, leverSentence as sentence, leverNote } from '../data/funnel';
+
+  function setupFunnel() {
+    document.querySelectorAll<HTMLElement>('[data-funnel]').forEach((root) => {
+      const inp = (k: string) => root.querySelector<HTMLInputElement>(`[data-fn-in="${k}"]`)!;
+      const set = (sel: string, text: string) => (root.querySelector<HTMLElement>(sel)!.textContent = text);
+
+      const update = () => {
+        const i = { visitors: Number(inp('visitors').value), rates: RATES.map((r) => Number(inp(r.key).value)) };
+        const s = stages(i), lv = levers(i);
+        set('[data-fn-out="visitors"]', fmt(i.visitors));
+        inp('visitors').setAttribute('aria-valuetext', `${fmt(i.visitors)} visitors`);
+        RATES.forEach((r, k) => {
+          set(`[data-fn-out="${r.key}"]`, `${i.rates[k]}%`);
+          inp(r.key).setAttribute('aria-valuetext', `${i.rates[k]}%`);
+          set(`[data-fn-rate="${k + 1}"]`, String(i.rates[k]));
+          root.querySelector<HTMLElement>(`[data-fn-bar="${k + 1}"]`)!.style.width = `${i.rates[k]}%`;
+        });
+        s.forEach((v, k) => set(`[data-fn-stage="${k}"]`, fmt(v)));
+        set('[data-fn-result]', fmt(s[RATES.length]));
+        set('[data-fn-lever]', leverNote(lv));
+        root.querySelector<HTMLElement>('[data-fn-levers]')!.innerHTML = '';
+        lv.forEach((l) => { const li = document.createElement('li'); li.textContent = sentence(l); root.querySelector('[data-fn-levers]')!.append(li); });
+      };
+
+      root.querySelectorAll<HTMLInputElement>('[data-fn-in]').forEach((el) => (el.oninput = update));
+      const reset = root.querySelector<HTMLButtonElement>('[data-fn-reset]')!;
+      reset.hidden = false;
+      reset.onclick = () => {
+        inp('visitors').value = String(DEFAULTS.visitors);
+        RATES.forEach((r, k) => (inp(r.key).value = String(DEFAULTS.rates[k])));
+        update();
+      };
+      update(); // the browser may restore slider positions on back/forward
+    });
+  }
+  document.addEventListener('astro:page-load', setupFunnel);
+</script>

@@ -1,0 +1,164 @@
+---
+// "Can you beat ARIMA?": pick a validation method and a model, see its forecast against the real close and ARIMA (KSE-100).
+// Data: src/data/fikr/beat-arima.json (Methods 3 and 2, with Diebold-Mariano results), built by scripts/build-fikr-data.py
+// from FIKR_v2. Same chart approach as FikrResults: a stretched SVG with HTML labels. Without JS it shows the default view.
+import data from '../data/fikr/beat-arima.json';
+import { METHODS, fmt, verdict, geometry, chartLabel, type Series } from '../data/beatArima';
+
+const all = data as unknown as Record<string, Series>;
+const s = all['3'];
+const arima = s.models[0];
+const picks = s.models.slice(1).map((m) => m.model);
+const def = s.models.find((m) => m.model === 'Random Forest')!;
+const g = geometry(s, def);
+const thin = (n: number) => n > 8; // many month labels: every other one hides on phones
+---
+<div class="mt-6" data-beat>
+  <div role="group" aria-label="Validation method" class="inline-flex flex-wrap rounded-2xl border border-line bg-white p-1" data-beat-methods hidden>
+    {METHODS.map((m) => <button type="button" class="ba-seg" data-method={m.key} aria-pressed={m.key === '3' ? 'true' : 'false'}>{m.label}<span class="max-sm:sr-only"> {m.detail}</span></button>)}
+  </div>
+  <div class="mt-3 text-base text-ink/80"><span data-beat-note>{METHODS[0].note}</span> Pick a model and compare its forecast with plain ARIMA.</div>
+
+  <div role="group" aria-label="Model to compare with ARIMA" class="mt-4 flex flex-wrap gap-2" data-beat-picks hidden>
+    {picks.map((name) => <button type="button" class="ba-btn" data-model={name} aria-pressed={name === def.model ? 'true' : 'false'}>{name}</button>)}
+  </div>
+
+  <div class="mt-5 grid grid-cols-2 gap-3 text-sm" aria-live="polite">
+    <div class="rounded-xl border-2 border-saffron bg-white p-3">
+      <div class="font-medium" data-beat-name>{def.model}</div>
+      <div class="mt-1 font-mono text-[13px]">RMSE <span data-beat-rmse>{fmt(def.rmse)}</span></div>
+      <div class="font-mono text-[13px]">MAPE <span data-beat-mape>{fmt(def.mape, 2)}</span>%</div>
+    </div>
+    <div class="rounded-xl border-2 border-lapis bg-white p-3">
+      <div class="font-medium">ARIMA</div>
+      <div class="mt-1 font-mono text-[13px]">RMSE <span data-beat-armse>{fmt(arima.rmse)}</span></div>
+      <div class="font-mono text-[13px]">MAPE <span data-beat-amape>{fmt(arima.mape, 2)}</span>%</div>
+    </div>
+    <div class="col-span-2 text-base font-semibold" data-beat-verdict>{verdict(def, arima)}</div>
+  </div>
+
+  <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
+    <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-ink"></span>Actual close</span>
+    <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-lapis"></span>ARIMA</span>
+    <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded bg-saffron"></span><span data-beat-legend>{def.model}</span></span>
+  </div>
+
+  <div class="relative mt-4 h-64 pl-12 pb-6 sm:h-80" role="img" data-beat-chart aria-label={chartLabel(s, def)}>
+    <div class="relative h-full w-full border-b border-l border-line">
+      <div data-beat-ticks>
+        {g.ticks.map((v) => (
+          <div class="absolute inset-x-0 border-t border-line/70" style={`top:${g.y(v)}%`}>
+            <span class="absolute -left-12 w-10 -translate-y-1/2 text-right font-mono text-[11px] text-mute">{v / 1000}k</span>
+          </div>
+        ))}
+      </div>
+      <div data-beat-months>
+        {g.months.map((m, k) => <span class:list={['absolute top-full mt-1 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-mute', thin(g.months.length) && k % 2 && 'hidden sm:inline']} style={`left:${m.x}%`}>{m.label}</span>)}
+      </div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+        <line data-beat-max x1="0" x2="100" y1={g.maxY} y2={g.maxY} stroke="var(--color-ink)" stroke-width="1.25" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" />
+        <polyline data-beat-line="arima" points={g.pts(arima.yhat)} fill="none" stroke="var(--color-lapis)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        <polyline data-beat-line="model" points={g.pts(def.yhat)} fill="none" stroke="var(--color-saffron)" stroke-width="1.75" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        <polyline data-beat-line="actual" points={g.pts(s.actual)} fill="none" stroke="var(--color-ink)" stroke-width="2.25" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+      <span data-beat-maxlabel class="absolute right-1 -translate-y-full rounded bg-paper/90 px-1 text-[11px] font-medium sm:text-xs" style={`top:${g.maxY}%`}>Highest price in training data (<span data-beat-maxval>{fmt(s.trainMax)}</span>)</span>
+    </div>
+  </div>
+
+  <details class="mt-3 text-sm">
+    <summary class="cursor-pointer text-mute hover:text-ink">Show the data as a table</summary>
+    <div class="mt-2 max-h-80 overflow-auto">
+      <table class="ba-table">
+        <thead><tr><th scope="col">Date</th><th scope="col" class="num">Actual close</th><th scope="col" class="num">ARIMA</th><th scope="col" class="num" data-beat-colhead>{def.model}</th></tr></thead>
+        <tbody data-beat-rows>{s.dates.map((d, i) => <tr><th scope="row" class="font-mono font-normal">{d}</th><td class="num">{fmt(s.actual[i])}</td><td class="num">{fmt(arima.yhat[i])}</td><td class="num">{fmt(def.yhat[i])}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="mt-6">
+    <button type="button" class="rounded-full border border-ink px-4 py-2 text-sm hover:border-saffron hover:bg-saffron" aria-expanded="false" aria-controls="beat-lesson" data-beat-reveal hidden>Reveal the lesson</button>
+    <div id="beat-lesson" class="ba-lesson mt-4 rounded-2xl border-l-4 border-saffron bg-white p-5" data-beat-lesson>
+      <div class="font-semibold">No model beat plain ARIMA significantly.</div>
+      <div class="mt-2 text-ink/80">Tree models cannot forecast above the highest price in their training data. In Method 3, prices stayed below it, so the trees kept up. In Method 2, {Math.round(all['2'].abovePct)}% of test days were above it. Switch to Method 2 to see the trees flatline.</div>
+    </div>
+  </div>
+
+  <script type="application/json" data-beat-data set:html={JSON.stringify(all)} />
+</div>
+
+<style>
+  .ba-btn { border-radius: 9999px; border: 1px solid var(--color-line); background: #fff; padding: .4rem .8rem; font-size: .8125rem; color: var(--color-ink); }
+  .ba-btn:hover { border-color: var(--color-ink); }
+  .ba-btn[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .ba-seg { border-radius: .85rem; padding: .4rem .85rem; font-size: .875rem; color: var(--color-mute); }
+  .ba-seg:hover { color: var(--color-ink); }
+  .ba-seg[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .ba-btn:focus-visible, .ba-seg:focus-visible, [data-beat-reveal]:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; }
+  .ba-table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+  .ba-table th, .ba-table td { padding: .45rem .4rem; border-bottom: 1px solid var(--color-line); text-align: left; white-space: nowrap; }
+  .ba-table thead th { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--color-mute); font-weight: 400; }
+  .ba-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ba-lesson { animation: ba-in .35s ease-out; }
+    @keyframes ba-in { from { opacity: 0; transform: translateY(6px); } }
+  }
+</style>
+
+<script>
+  import { METHODS, fmt, verdict, geometry, chartLabel, type Series } from '../data/beatArima';
+
+  function setupBeat() {
+    document.querySelectorAll<HTMLElement>('[data-beat]').forEach((root) => {
+      const all: Record<string, Series> = JSON.parse(root.querySelector('[data-beat-data]')!.textContent!);
+      const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+      const text = (sel: string, t: string) => ($(sel).textContent = t);
+      const pick = { method: '3', model: 'Random Forest' };
+
+      const draw = () => {
+        const s = all[pick.method], arima = s.models[0], m = s.models.find((x) => x.model === pick.model)!;
+        const g = geometry(s, m);
+        $('[data-beat-line="arima"]').setAttribute('points', g.pts(arima.yhat));
+        $('[data-beat-line="model"]').setAttribute('points', g.pts(m.yhat));
+        $('[data-beat-line="actual"]').setAttribute('points', g.pts(s.actual));
+        $('[data-beat-max]').setAttribute('y1', String(g.maxY));
+        $('[data-beat-max]').setAttribute('y2', String(g.maxY));
+        $<HTMLElement>('[data-beat-maxlabel]').style.top = `${g.maxY}%`;
+        text('[data-beat-maxval]', fmt(s.trainMax));
+        $('[data-beat-ticks]').innerHTML = g.ticks.map((v) => `<div class="absolute inset-x-0 border-t border-line/70" style="top:${g.y(v)}%"><span class="absolute -left-12 w-10 -translate-y-1/2 text-right font-mono text-[11px] text-mute">${v / 1000}k</span></div>`).join('');
+        $('[data-beat-months]').innerHTML = g.months.map((mo, k) => `<span class="absolute top-full mt-1 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-mute${g.months.length > 8 && k % 2 ? ' hidden sm:inline' : ''}" style="left:${mo.x}%">${mo.label}</span>`).join('');
+
+        text('[data-beat-note]', METHODS.find((x) => x.key === pick.method)!.note);
+        text('[data-beat-name]', m.model); text('[data-beat-legend]', m.model); text('[data-beat-colhead]', m.model);
+        text('[data-beat-rmse]', fmt(m.rmse)); text('[data-beat-mape]', fmt(m.mape, 2));
+        text('[data-beat-armse]', fmt(arima.rmse)); text('[data-beat-amape]', fmt(arima.mape, 2));
+        text('[data-beat-verdict]', verdict(m, arima));
+        $('[data-beat-chart]').setAttribute('aria-label', chartLabel(s, m));
+        const rows = $('[data-beat-rows]');
+        rows.replaceChildren(...s.dates.map((d, i) => {
+          const tr = document.createElement('tr');
+          const th = document.createElement('th'); th.scope = 'row'; th.className = 'font-mono font-normal'; th.textContent = d; tr.append(th);
+          for (const v of [s.actual[i], arima.yhat[i], m.yhat[i]]) { const td = document.createElement('td'); td.className = 'num'; td.textContent = fmt(v); tr.append(td); }
+          return tr;
+        }));
+        root.querySelectorAll<HTMLButtonElement>('[data-model]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.model === pick.model)));
+        root.querySelectorAll<HTMLButtonElement>('[data-method]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.method === pick.method)));
+      };
+
+      const picks = $('[data-beat-picks]'), methods = $('[data-beat-methods]');
+      picks.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-model]'); if (b) { pick.model = b.dataset.model!; draw(); } });
+      methods.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-method]'); if (b) { pick.method = b.dataset.method!; draw(); } });
+      (picks as HTMLElement).hidden = false; (methods as HTMLElement).hidden = false;
+
+      // With JS the lesson waits behind the button; without JS it is simply shown
+      const reveal = $<HTMLButtonElement>('[data-beat-reveal]'), lesson = $<HTMLElement>('[data-beat-lesson]');
+      lesson.hidden = true; reveal.hidden = false;
+      reveal.onclick = () => {
+        const open = reveal.getAttribute('aria-expanded') !== 'true';
+        reveal.setAttribute('aria-expanded', String(open));
+        reveal.textContent = open ? 'Hide the lesson' : 'Reveal the lesson';
+        lesson.hidden = !open;
+      };
+    });
+  }
+  document.addEventListener('astro:page-load', setupBeat);
+</script>

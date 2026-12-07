@@ -17,6 +17,7 @@ metrics:
   - { value: "0", label: "models significantly better than ARIMA" }
 ---
 import FikrResults from '../../components/FikrResults.astro';
+import BeatArima from '../../components/BeatArima.astro';
 
 ## The question
 
@@ -40,6 +41,10 @@ Most stock-prediction projects train a deep network, report one accuracy number 
 The numbers behind those findings, from the project's result files.
 
 <FikrResults />
+
+## Can you beat ARIMA?
+
+<BeatArima />
 
 ## Why this matters for product work
 

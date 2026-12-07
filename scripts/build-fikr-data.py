@@ -75,3 +75,56 @@ write("actual-vs-predicted.json", {
 
 # c. Random Forest RMSE by method, KSE-100
 write("rf-by-method.json", [{"method": m, "rmse": get("KSE-100", m, "Random Forest")} for m in (1, 2, 3)])
+
+# d. "Can you beat ARIMA?" demo: every model's forecast on KSE-100, no sentiment, for Method 3 (final test) and Method 2.
+#    RMSE and MAPE recomputed from the predictions must match the spreadsheet (leaderboard rows).
+#    Each model carries its Diebold-Mariano result against plain ARIMA when the spreadsheet has that pair, else null.
+NAMES = {"arima": "ARIMA", "rf": "Random Forest", "xgb": "XGBoost", "lstm": "LSTM", "gru": "GRU",
+         "vmd_lstm": "VMD-LSTM", "cnn_lstm": "CNN-LSTM", "att_lstm": "Attention-LSTM",
+         "arima_rf": "ARIMA + RF residual", "arima_xgb": "ARIMA + XGBoost residual", "arima_lstm": "ARIMA + LSTM residual",
+         "arima_gru": "ARIMA + GRU residual", "lstm_xgb": "LSTM + XGBoost residual"}
+dm = pd.read_excel(FIKR / "results" / "ALL_RESULTS.xlsx", sheet_name="Diebold-Mariano")
+dm = dm[dm["index"] == "KSE100"]
+
+
+def dm_vs_arima(design, name):
+    hit = dm[(dm.design == design) & (((dm.model_1 == name) & (dm.model_2 == "ARIMA")) | ((dm.model_1 == "ARIMA") & (dm.model_2 == name)))]
+    assert len(hit) <= 1
+    if hit.empty:
+        return None
+    r = hit.iloc[0]
+    sig = bool(r.p_value < 0.05)
+    assert sig == ("p < 0.05" in r.result)  # the sheet's own verdict agrees with p
+    return {"p": round(float(r.p_value), 4), "significant": sig}
+
+
+def demo(method, split, above_want):
+    p = pd.concat(pd.read_csv(f) for f in sorted(runs.glob(f"design{method}__*__pred.csv")))
+    p = p[(p.split == split) & (p["index"] == "KSE100") & (p.variant == "no_sent")]
+    w = p.pivot(index="Date", columns="model", values="yhat").sort_index()
+    y = p.drop_duplicates("Date").set_index("Date")["y"].sort_index()
+    assert sorted(w.columns) == sorted(NAMES) and len(w) == len(y) and w.notna().all().all() and p.train_max.nunique() == 1
+    tmax = float(p.train_max.iloc[0])
+    above = round(float((y > tmax).mean() * 100), 1)
+    assert above == above_want, (method, above)  # docs/FINAL_REPORT.md "Price ceiling"
+    models = []
+    for key, name in NAMES.items():
+        row = next(x for x in rows if (x["index"], x["method"], x["model"], x["sentiment"]) == ("KSE-100", method, name, False))
+        err = w[key] - y
+        r, m = float((err ** 2).mean() ** 0.5), float((err.abs() / y).mean() * 100)
+        assert abs(r - row["rmse"]) <= 0.011 and abs(m - row["mape"]) <= 0.0006, (method, name, r, row["rmse"], m, row["mape"])
+        models.append({"model": name, "rmse": row["rmse"], "mape": row["mape"],
+                       "dm": None if key == "arima" else dm_vs_arima(f"design{method}", name),
+                       "yhat": [round(v, 2) for v in w[key]]})
+    return {"trainMax": round(tmax, 2), "abovePct": above, "dates": list(y.index), "actual": [round(v, 2) for v in y], "models": models}
+
+
+m3, m2 = demo(3, "final", 0.0), demo(2, "test", 95.0)
+assert m3["dates"] == list(actual.index)
+# Known pairs from docs/FINAL_REPORT.md: each best hybrid vs ARIMA is not significant
+assert m3["models"][-1]["dm"] == {"p": 0.8957, "significant": False}
+assert next(x for x in m2["models"] if x["model"] == "ARIMA + XGBoost residual")["dm"]["p"] == 0.8062
+write("beat-arima.json", {"3": m3, "2": m2})
+for k, d in (("3", m3), ("2", m2)):
+    ar = d["models"][0]["rmse"]
+    print(f"Method {k}: below ARIMA ->", [(x["model"], x["dm"]) for x in d["models"] if x["rmse"] < ar])
