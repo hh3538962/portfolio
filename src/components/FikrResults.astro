@@ -1,0 +1,185 @@
+---
+// FIKR Results: leaderboard, actual-vs-predicted chart, Random Forest bars and the fold boxplot.
+// Data comes from src/data/fikr/*.json, built by scripts/build-fikr-data.py. No chart library.
+// Uses div/h3/button, not p/ul, so the .case prose styles don't restyle it.
+import { Image } from 'astro:assets';
+import board from '../data/fikr/leaderboard.json';
+import series from '../data/fikr/actual-vs-predicted.json';
+import rfByMethod from '../data/fikr/rf-by-method.json';
+import boxplot from '../assets/fikr/fold-boxplot.png';
+
+const INDICES = ['KSE-100', 'KSE-30'];
+const METHODS = [
+  { n: 1, short: 'Method 1', long: 'Method 1: fixed 80/20 split' },
+  { n: 2, short: 'Method 2', long: 'Method 2: post-break 80/20 split' },
+  { n: 3, short: 'Method 3', long: 'Method 3: post-break 10-fold CV, final test' },
+];
+const fmt = (v: number, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const tables = INDICES.flatMap((index) => METHODS.map((m) => {
+  const rows = board.filter((r) => r.index === index && r.method === m.n).sort((a, b) => a.rmse - b.rmse);
+  const arima = rows.find((r) => r.model === 'ARIMA' && !r.sentiment)!.rmse;
+  return { index, m, rows, arima };
+}));
+
+// Line chart: x is the trading-day number, y in index points. The SVG stretches; labels are HTML so they stay readable.
+const N = series.dates.length;
+const Y0 = 155000, Y1 = 195000;
+const x = (i: number) => (i / (N - 1)) * 100;
+const y = (v: number) => ((Y1 - v) / (Y1 - Y0)) * 100;
+const pts = (vals: number[]) => vals.map((v, i) => `${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
+const LINES = [
+  { key: 'arima', label: 'ARIMA', color: 'var(--color-lapis)', vals: series.arima },
+  { key: 'rf', label: 'Random Forest', color: 'var(--color-brick)', vals: series.rf },
+  { key: 'lstmXgb', label: 'LSTM + XGBoost residual', color: 'var(--color-saffron)', vals: series.lstmXgb },
+  { key: 'actual', label: 'Actual close', color: 'var(--color-ink)', vals: series.actual },
+];
+const yTicks = [160000, 170000, 180000, 190000];
+const months = series.dates.flatMap((d, i) => (i === 0 || d.slice(5, 7) !== series.dates[i - 1].slice(5, 7))
+  ? [{ i, label: new Date(d + 'T00:00:00Z').toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) }] : []);
+const rfMax = Math.max(...rfByMethod.map((r) => r.rmse));
+---
+<div class="mt-6 space-y-16">
+  <!-- Leaderboard -->
+  <section aria-labelledby="lb-title" data-leaderboard>
+    <h3 id="lb-title" class="text-lg font-semibold">Leaderboard</h3>
+    <div class="mt-1 text-sm text-mute">Final-test RMSE in index points (lower is better). Each model ran with and without news-sentiment features. Plain ARIMA is highlighted.</div>
+    <div class="mt-4 flex flex-wrap gap-x-6 gap-y-3" data-lb-controls hidden>
+      <div role="group" aria-label="Index" class="inline-flex rounded-full border border-line bg-white p-1">
+        {INDICES.map((i, k) => <button type="button" data-lb-index={i} aria-pressed={k === 0 ? 'true' : 'false'} class="lb-btn">{i}</button>)}
+      </div>
+      <div role="group" aria-label="Validation method" class="inline-flex rounded-full border border-line bg-white p-1">
+        {METHODS.map((m) => <button type="button" data-lb-method={m.n} aria-pressed={m.n === 3 ? 'true' : 'false'} class="lb-btn">{m.short}</button>)}
+      </div>
+      <div role="group" aria-label="Sentiment features" class="inline-flex items-center rounded-full border border-line bg-white p-1">
+        <span class="px-2 text-sm text-mute" aria-hidden="true">Sentiment</span>
+        {['off', 'on', 'both'].map((v) => <button type="button" data-lb-sent={v} aria-pressed={v === 'both' ? 'true' : 'false'} class="lb-btn" aria-label={`Sentiment ${v}`}>{v}</button>)}
+      </div>
+    </div>
+    {tables.map((t) => (
+      <div class="mt-4 overflow-x-auto" data-lb-table={`${t.index}|${t.m.n}`}>
+        <table class="lb-table">
+          <caption class="text-left text-sm font-medium">{t.index} · {t.m.long}</caption>
+          <thead><tr><th scope="col" class="rank">#</th><th scope="col">Model</th><th scope="col" class="num">RMSE</th><th scope="col" class="num">MAPE %</th><th scope="col" class="num">vs ARIMA</th></tr></thead>
+          <tbody>
+            {t.rows.map((r, k) => (
+              <tr class={r.model === 'ARIMA' && !r.sentiment ? 'is-arima' : ''} data-sent={r.sentiment ? 'on' : 'off'}>
+                <td class="rank text-mute" data-rank>{k + 1}</td>
+                <th scope="row">{r.model}{r.sentiment && <span class="block text-xs font-normal text-saffron-ink">+ sentiment</span>}</th>
+                <td class="num">{fmt(r.rmse)}</td>
+                <td class="num">{fmt(r.mape, 2)}</td>
+                <td class="num">{(r.rmse / t.arima).toFixed(2)}×</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </section>
+
+  <!-- Actual vs predicted -->
+  <figure aria-labelledby="avp-title">
+    <h3 id="avp-title" class="text-lg font-semibold">Actual vs predicted, Method 3 final test (KSE-100)</h3>
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
+      {[...LINES].reverse().map((l) => <span class="inline-flex items-center gap-2"><span class="inline-block h-[3px] w-5 rounded" style={`background:${l.color}`}></span>{l.label}</span>)}
+    </div>
+    <div class="relative mt-4 h-64 pl-12 pb-6 sm:h-80" role="img" aria-label={`Line chart of ${N} trading days, ${series.dates[0]} to ${series.dates[N - 1]}. The actual close ranges from ${fmt(Math.min(...series.actual))} to ${fmt(Math.max(...series.actual))}; all three models track it closely. Every price stays below the highest price in the training data, ${fmt(series.trainMax)}. The data is in the table below.`}>
+      <div class="relative h-full w-full border-b border-l border-line">
+        {yTicks.map((v) => (
+          <div class="absolute inset-x-0 border-t border-line/70" style={`top:${y(v)}%`}>
+            <span class="absolute -left-12 w-10 -translate-y-1/2 text-right font-mono text-[11px] text-mute">{v / 1000}k</span>
+          </div>
+        ))}
+        {months.map((m) => <span class="absolute top-full mt-1 -translate-x-1/2 font-mono text-[11px] text-mute" style={`left:${x(m.i)}%`}>{m.label}</span>)}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 h-full w-full overflow-visible">
+          <line x1="0" x2="100" y1={y(series.trainMax)} y2={y(series.trainMax)} stroke="var(--color-ink)" stroke-width="1.25" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" />
+          {LINES.map((l) => <polyline points={pts(l.vals)} fill="none" stroke={l.color} stroke-width={l.key === 'actual' ? 2.25 : 1.5} stroke-linejoin="round" vector-effect="non-scaling-stroke" />)}
+        </svg>
+        <span class="absolute right-1 -translate-y-full pb-0.5 text-[11px] font-medium sm:text-xs" style={`top:${y(series.trainMax)}%`}>Highest price in training data ({fmt(series.trainMax)})</span>
+      </div>
+    </div>
+    <figcaption class="mt-4 text-sm leading-relaxed text-mute">In this final test, prices stayed below the highest price in the training data, so even the tree models kept up: they came within 13–38% of ARIMA's error, and the 11 best models were within about 3% of each other. The cross-validation folds tell a different story (below).</figcaption>
+    <details class="mt-3 text-sm">
+      <summary class="cursor-pointer text-mute hover:text-ink">Show the data as a table</summary>
+      <div class="mt-2 max-h-80 overflow-auto">
+        <table class="lb-table">
+          <thead><tr><th scope="col">Date</th>{[...LINES].reverse().map((l) => <th scope="col" class="num">{l.label}</th>)}</tr></thead>
+          <tbody>{series.dates.map((d, i) => <tr><th scope="row" class="font-mono font-normal">{d}</th>{[...LINES].reverse().map((l) => <td class="num">{fmt(l.vals[i])}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </figure>
+
+  <!-- Random Forest across methods -->
+  <figure aria-labelledby="rf-title">
+    <h3 id="rf-title" class="text-lg font-semibold">Random Forest RMSE by validation method (KSE-100)</h3>
+    <div class="mt-4 space-y-3">
+      {rfByMethod.map((r) => (
+        <div>
+          <div class="flex justify-between gap-4 text-sm"><span>{METHODS[r.method - 1].long}</span><span class="font-mono">{fmt(r.rmse)}</span></div>
+          <div class="mt-1 h-3 rounded-full bg-line"><div class="h-3 rounded-full bg-brick" style={`width:${Math.max((r.rmse / rfMax) * 100, 1)}%`}></div></div>
+        </div>
+      ))}
+    </div>
+    <figcaption class="mt-4 text-sm text-mute">Same model, same index: the validation design changed the result more than the model did.</figcaption>
+  </figure>
+
+  <!-- Fold boxplot -->
+  <figure aria-labelledby="box-title">
+    <h3 id="box-title" class="text-lg font-semibold">Errors over the 10 cross-validation folds (Method 3)</h3>
+    <a href={boxplot.src} target="_blank" rel="noopener" class="mt-4 block overflow-x-auto rounded-xl border border-line bg-white">
+      <Image src={boxplot} widths={[1200, 2400]} sizes="(min-width: 900px) 44rem, 900px" alt="Boxplots of RMSE and MAPE per model over the 10 folds, for KSE-100 and KSE-30. Every ARIMA-based model has a short box near zero; Random Forest, XGBoost, VMD-LSTM and the other non-ARIMA models have tall boxes reaching about 40,000 RMSE on KSE-100." class="h-auto min-w-[900px] w-full sm:min-w-0" loading="lazy" />
+      <span class="sr-only"> (opens the full-size image in a new tab)</span>
+    </a>
+    <figcaption class="mt-3 text-sm text-mute">Folds 6–10 have 30–100% of their test days above the training maximum, so models without an ARIMA base spread out while every ARIMA-based model stays near the bottom. <span class="sm:hidden">Scroll sideways, or tap to open full size.</span></figcaption>
+  </figure>
+</div>
+
+<style>
+  .lb-btn { border-radius: 9999px; padding: .35rem .85rem; font-size: .875rem; color: var(--color-mute); }
+  .lb-btn:hover { color: var(--color-ink); }
+  .lb-btn[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .lb-table { width: 100%; border-collapse: collapse; margin: .5rem 0 0; font-size: .875rem; }
+  .lb-table caption { padding-bottom: .5rem; }
+  .lb-table th { font-family: inherit; font-size: inherit; text-transform: none; letter-spacing: normal; color: inherit; }
+  .lb-table th, .lb-table td { padding: .5rem .5rem; border-bottom: 1px solid var(--color-line); text-align: left; white-space: nowrap; }
+  .lb-table thead th { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--color-mute); font-weight: 400; }
+  .lb-table tbody th { font-weight: 500; white-space: normal; min-width: 9.5rem; }
+  @media (max-width: 639px) { .lb-table { font-size: .8125rem; } .lb-table th, .lb-table td { padding: .5rem .3rem; } .lb-table .rank { display: none; } }
+  .lb-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .lb-table tr.is-arima { background: color-mix(in srgb, var(--color-saffron) 18%, transparent); }
+  .lb-table tr.is-arima th { font-weight: 700; }
+</style>
+
+<script>
+  // Without JS all six tables show; with it, the buttons pick one.
+  function setupLeaderboard() {
+    document.querySelectorAll<HTMLElement>('[data-leaderboard]').forEach((root) => {
+      const controls = root.querySelector<HTMLElement>('[data-lb-controls]')!;
+      const pick = { index: 'KSE-100', method: '3', sent: 'both' };
+      const show = () => {
+        root.querySelectorAll<HTMLElement>('[data-lb-table]').forEach((t) => {
+          t.hidden = t.dataset.lbTable !== `${pick.index}|${pick.method}`;
+          let rank = 0; // renumber the rows left after the sentiment filter
+          t.querySelectorAll<HTMLElement>('tbody tr').forEach((tr) => {
+            tr.hidden = pick.sent !== 'both' && tr.dataset.sent !== pick.sent;
+            if (!tr.hidden) tr.querySelector('[data-rank]')!.textContent = String(++rank);
+          });
+        });
+        root.querySelectorAll<HTMLButtonElement>('[data-lb-sent]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lbSent === pick.sent)));
+        root.querySelectorAll<HTMLButtonElement>('[data-lb-index]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lbIndex === pick.index)));
+        root.querySelectorAll<HTMLButtonElement>('[data-lb-method]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lbMethod === pick.method)));
+      };
+      controls.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest('button');
+        if (!b) return;
+        if (b.dataset.lbIndex) pick.index = b.dataset.lbIndex;
+        if (b.dataset.lbMethod) pick.method = b.dataset.lbMethod;
+        if (b.dataset.lbSent) pick.sent = b.dataset.lbSent;
+        show();
+      });
+      controls.hidden = false;
+      show();
+    });
+  }
+  document.addEventListener('astro:page-load', setupLeaderboard);
+</script>

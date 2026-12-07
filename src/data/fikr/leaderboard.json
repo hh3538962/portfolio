@@ -1,0 +1,1406 @@
+[
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + RF residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 1720.19,
+  "mape": 0.885
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + GRU residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 1721.29,
+  "mape": 0.883
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + RF residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 1721.49,
+  "mape": 0.881
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 1722.17,
+  "mape": 0.884
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 1722.74,
+  "mape": 0.884
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + GRU residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 1722.84,
+  "mape": 0.883
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 1722.89,
+  "mape": 0.883
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 1723.2,
+  "mape": 0.884
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 1723.34,
+  "mape": 0.884
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "ARIMA",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 1723.49,
+  "mape": 0.885
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "LSTM",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 30194.59,
+  "mape": 12.926
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 30220.89,
+  "mape": 12.947
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "GRU",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 36653.34,
+  "mape": 16.211
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 37959.03,
+  "mape": 16.756
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "LSTM",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 38001.96,
+  "mape": 16.811
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "GRU",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 40317.07,
+  "mape": 18.063
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "CNN-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 40892.15,
+  "mape": 19.081
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "Attention-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 43354.81,
+  "mape": 19.032
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "CNN-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 45612.64,
+  "mape": 21.012
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "Attention-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 49210.11,
+  "mape": 22.313
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "VMD-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 59946.52,
+  "mape": 30.038
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "VMD-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 61935.28,
+  "mape": 31.038
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "Random Forest",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 72783.07,
+  "mape": 39.064
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "Random Forest",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 72793.65,
+  "mape": 39.081
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "XGBoost",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 73053.49,
+  "mape": 39.32
+ },
+ {
+  "index": "KSE-100",
+  "method": 1,
+  "model": "XGBoost",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 73099.35,
+  "mape": 39.361
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + RF residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 562.48,
+  "mape": 0.973
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + RF residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 562.95,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + GRU residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 563.52,
+  "mape": 0.969
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + GRU residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 563.82,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 563.9,
+  "mape": 0.969
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 563.94,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 563.95,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 564.05,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 564.07,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "ARIMA",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 564.17,
+  "mape": 0.97
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "GRU",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 2999.39,
+  "mape": 3.96
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "GRU",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 3920.58,
+  "mape": 5.092
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "Attention-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 4218.38,
+  "mape": 5.451
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "LSTM",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 4552.2,
+  "mape": 6.045
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 4558.76,
+  "mape": 6.059
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "Attention-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 4627.89,
+  "mape": 6.095
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "LSTM",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 5508.8,
+  "mape": 6.994
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 5522.76,
+  "mape": 7.022
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "CNN-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 8062.52,
+  "mape": 10.498
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "CNN-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 9130.51,
+  "mape": 12.051
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "VMD-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 9384.57,
+  "mape": 13.087
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "VMD-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 10266.38,
+  "mape": 14.358
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "Random Forest",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 13914.24,
+  "mape": 19.452
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "Random Forest",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 13949.75,
+  "mape": 19.499
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "XGBoost",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 14029.8,
+  "mape": 19.672
+ },
+ {
+  "index": "KSE-30",
+  "method": 1,
+  "model": "XGBoost",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 14092.86,
+  "mape": 19.788
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2673.15,
+  "mape": 1.062
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 2680.61,
+  "mape": 1.071
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 2682.47,
+  "mape": 1.07
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2691.86,
+  "mape": 1.073
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + RF residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2705.77,
+  "mape": 1.079
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + RF residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2711.74,
+  "mape": 1.08
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + GRU residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2725.27,
+  "mape": 1.103
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2786.43,
+  "mape": 1.123
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2800.31,
+  "mape": 1.123
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "ARIMA + GRU residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2800.32,
+  "mape": 1.123
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2881.97,
+  "mape": 1.205
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2910.71,
+  "mape": 1.229
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "GRU",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 2964.0,
+  "mape": 1.263
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "LSTM",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 3246.69,
+  "mape": 1.441
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "LSTM",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 3257.81,
+  "mape": 1.456
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "Attention-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 3401.46,
+  "mape": 1.484
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "Attention-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 3608.9,
+  "mape": 1.605
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "CNN-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 4206.51,
+  "mape": 1.984
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "GRU",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 4235.66,
+  "mape": 2.027
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "CNN-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 5699.82,
+  "mape": 2.891
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "Random Forest",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 18746.58,
+  "mape": 9.507
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "XGBoost",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 19188.22,
+  "mape": 9.788
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "Random Forest",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 19355.03,
+  "mape": 9.887
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "XGBoost",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 20891.14,
+  "mape": 10.859
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "VMD-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 31834.88,
+  "mape": 17.461
+ },
+ {
+  "index": "KSE-100",
+  "method": 2,
+  "model": "VMD-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 32071.85,
+  "mape": 17.448
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 864.22,
+  "mape": 1.165
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 865.11,
+  "mape": 1.168
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 868.52,
+  "mape": 1.169
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 871.79,
+  "mape": 1.171
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + RF residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 879.54,
+  "mape": 1.187
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + RF residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 886.38,
+  "mape": 1.196
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 894.53,
+  "mape": 1.224
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 895.77,
+  "mape": 1.26
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "GRU",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 909.76,
+  "mape": 1.282
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 914.36,
+  "mape": 1.249
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "Attention-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 967.06,
+  "mape": 1.353
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "LSTM",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 993.36,
+  "mape": 1.452
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + GRU residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 997.55,
+  "mape": 1.36
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "Attention-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 999.26,
+  "mape": 1.399
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "ARIMA + GRU residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 1005.61,
+  "mape": 1.368
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 1016.5,
+  "mape": 1.502
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "CNN-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 1020.99,
+  "mape": 1.442
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "LSTM",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 1062.13,
+  "mape": 1.622
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "GRU",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 1227.73,
+  "mape": 1.886
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "CNN-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 1425.21,
+  "mape": 2.161
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "Random Forest",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 5242.72,
+  "mape": 8.622
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "Random Forest",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 5383.31,
+  "mape": 8.919
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "XGBoost",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 5527.39,
+  "mape": 9.219
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "XGBoost",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 5978.67,
+  "mape": 10.177
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "VMD-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 7820.76,
+  "mape": 13.942
+ },
+ {
+  "index": "KSE-30",
+  "method": 2,
+  "model": "VMD-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 8413.22,
+  "mape": 15.117
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2201.97,
+  "mape": 0.949
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2203.35,
+  "mape": 0.928
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2207.86,
+  "mape": 0.937
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 2211.25,
+  "mape": 0.935
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 2211.47,
+  "mape": 0.933
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2214.45,
+  "mape": 0.936
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + GRU residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2217.84,
+  "mape": 0.94
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + GRU residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2221.25,
+  "mape": 0.94
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2231.38,
+  "mape": 0.945
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + RF residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2249.41,
+  "mape": 0.928
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "ARIMA + RF residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 2269.77,
+  "mape": 0.947
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 2363.94,
+  "mape": 0.969
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "XGBoost",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 2555.81,
+  "mape": 1.134
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "Random Forest",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 2728.34,
+  "mape": 1.223
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "CNN-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 2775.97,
+  "mape": 1.185
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "Random Forest",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 2846.7,
+  "mape": 1.253
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "Attention-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 2881.93,
+  "mape": 1.289
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "Attention-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 2894.89,
+  "mape": 1.293
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "LSTM",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 2898.3,
+  "mape": 1.235
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "XGBoost",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 3059.11,
+  "mape": 1.332
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "CNN-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 3102.01,
+  "mape": 1.356
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "LSTM",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 3409.31,
+  "mape": 1.472
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "GRU",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 4202.4,
+  "mape": 1.936
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "GRU",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 4811.31,
+  "mape": 2.302
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "VMD-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 13428.72,
+  "mape": 5.772
+ },
+ {
+  "index": "KSE-100",
+  "method": 3,
+  "model": "VMD-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 13604.97,
+  "mape": 6.05
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 704.18,
+  "mape": 1.014
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 704.61,
+  "mape": 1.014
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 705.2,
+  "mape": 1.005
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 705.62,
+  "mape": 1.016
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + GRU residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 707.92,
+  "mape": 1.021
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "LSTM + XGBoost residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 713.15,
+  "mape": 1.064
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 714.68,
+  "mape": 1.029
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + LSTM residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 714.88,
+  "mape": 1.03
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + XGBoost residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 715.08,
+  "mape": 1.033
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + GRU residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 716.61,
+  "mape": 1.035
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + RF residual",
+  "sentiment": false,
+  "family": "sequential hybrid",
+  "rmse": 718.02,
+  "mape": 1.011
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "ARIMA + RF residual",
+  "sentiment": true,
+  "family": "sequential hybrid",
+  "rmse": 727.54,
+  "mape": 1.031
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "GRU",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 755.37,
+  "mape": 1.076
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "GRU",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 768.01,
+  "mape": 1.098
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "Attention-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 770.08,
+  "mape": 1.178
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "Attention-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 778.85,
+  "mape": 1.217
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "XGBoost",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 808.76,
+  "mape": 1.174
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "CNN-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 809.18,
+  "mape": 1.154
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "Random Forest",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 811.19,
+  "mape": 1.184
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "LSTM",
+  "sentiment": true,
+  "family": "single",
+  "rmse": 813.38,
+  "mape": 1.275
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "XGBoost",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 816.2,
+  "mape": 1.184
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "Random Forest",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 839.94,
+  "mape": 1.224
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "CNN-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 872.8,
+  "mape": 1.239
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "LSTM",
+  "sentiment": false,
+  "family": "single",
+  "rmse": 874.35,
+  "mape": 1.251
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "VMD-LSTM",
+  "sentiment": true,
+  "family": "layer-based hybrid",
+  "rmse": 2937.77,
+  "mape": 3.579
+ },
+ {
+  "index": "KSE-30",
+  "method": 3,
+  "model": "VMD-LSTM",
+  "sentiment": false,
+  "family": "layer-based hybrid",
+  "rmse": 3086.71,
+  "mape": 3.636
+ }
+]
