@@ -38,11 +38,23 @@ let day = { key: '', count: 0 };
 const json = (body: object, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const say = (reply: string, status = 200) => json({ reply }, status);
+const SORRY = 'Sorry, something went wrong. Please try again later.';
+// Never let the key reach a response or a log line
+const redact = (t: string) => (GEMINI_API_KEY ? t.split(GEMINI_API_KEY).join('[redacted]') : t).replace(/AIza[\w-]{20,}/g, '[redacted]');
+// A failure: visitors get the friendly message; the server log gets the cause; `npm run dev` also returns it as "detail"
+const fail = (status: number, reply: string, detail: string) => {
+  const d = redact(detail);
+  console.error(`[chat] ${status}: ${d}`);
+  return json(import.meta.env.DEV ? { reply, detail: d } : { reply }, status);
+};
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
-  // Only this site's own pages may call it
+  // Only this site's own pages may call it. On Vercel, request.url carries an internal host, so compare with the
+  // public host the platform forwards. (Browsers always send Origin on a cross-site POST; scripts can leave it out,
+  // so this only stops other websites from using the endpoint. The rate limits still apply to everyone.)
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'forbidden' }, 403);
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? new URL(request.url).host;
+  if (origin && new URL(origin).host !== host) return fail(403, SORRY, `origin ${origin} does not match host ${host}`);
 
   let body: unknown;
   try { body = await request.json(); } catch { return say('Sorry, that request could not be read.', 400); }
@@ -56,7 +68,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!last || last.role !== 'user') return say('Please type a question.', 400);
   if (last.text.length > MAX_CHARS) return say(`Please keep your question under ${MAX_CHARS} characters.`, 400);
 
-  if (!GEMINI_API_KEY) return say('The assistant is not set up yet. You can ask Hassan directly at ' + site.email + '.', 503);
+  if (!GEMINI_API_KEY) return fail(503, `The assistant is not set up yet. You can ask Hassan directly at ${site.email}.`,
+    'GEMINI_API_KEY is not set (locally: .env; on Vercel: Project Settings → Environment Variables, then redeploy)');
 
   // Limits: 10 per visitor per rolling hour, 300 a day in total (UTC day)
   const now = Date.now();
@@ -82,15 +95,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       }),
       signal: AbortSignal.timeout(20_000),
     });
-  } catch {
-    return say('The assistant took too long to answer. Please try again in a moment.', 504);
+  } catch (e) {
+    return fail(504, 'The assistant took too long to answer. Please try again in a moment.', `Gemini request failed: ${(e as Error).name}: ${(e as Error).message}`);
   }
-  if (res.status === 429) return say(`The assistant is busy (its free quota is used up for now). Please try again later, or email Hassan at ${site.email}.`, 429);
   if (!res.ok) {
-    console.error('Gemini error', res.status, (await res.text()).slice(0, 500));
-    return say('Sorry, something went wrong. Please try again later.', 502);
+    const detail = `Gemini ${MODEL} returned ${res.status}: ${(await res.text()).slice(0, 600)}`;
+    if (res.status === 429) return fail(429, `The assistant is busy (its free quota is used up for now). Please try again later, or email Hassan at ${site.email}.`, detail);
+    return fail(502, SORRY, detail);
   }
-  const data = await res.json() as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+  const data = await res.json() as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[]; promptFeedback?: unknown };
   const reply = (data.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought && p.text).map((p) => p.text).join('').trim();
-  return say(reply || "Sorry, I can't answer that one. You can ask Hassan directly at " + site.email + '.');
+  if (!reply) return fail(502, `Sorry, I can't answer that one. You can ask Hassan directly at ${site.email}.`,
+    `empty reply, finishReason ${data.candidates?.[0]?.finishReason ?? 'none'}, promptFeedback ${JSON.stringify(data.promptFeedback ?? null)}`);
+  return say(reply);
 };

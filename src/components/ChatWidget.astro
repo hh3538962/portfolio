@@ -107,11 +107,13 @@ const star = '16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.
       const wait = bubble('chat-bot chat-note', 'Thinking…');
       try {
         const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: h.slice(-9) }) });
-        const { reply } = await res.json();
+        // A platform error page isn't JSON; treat it like any other failure
+        const { reply, detail } = await res.json().catch(() => ({ reply: '', detail: `HTTP ${res.status}, response was not JSON` }));
         wait.remove();
-        if (res.ok) { bubble('chat-bot', reply); h.push({ role: 'model', text: reply }); save(h); }
+        if (res.ok && reply) { bubble('chat-bot', reply); h.push({ role: 'model', text: reply }); save(h); }
         else {
-          bubble('chat-bot chat-note', reply || 'Sorry, something went wrong.');
+          // In `npm run dev` the server adds the real cause; visitors only see the friendly message
+          bubble('chat-bot chat-note', (reply || 'Sorry, something went wrong.') + (import.meta.env.DEV && detail ? `\n\n[dev] ${detail}` : ''));
           h.pop(); save(h); // a refused question isn't kept as context for the next one
         }
       } catch {
