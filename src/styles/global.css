@@ -31,6 +31,8 @@ body { min-height: 100dvh; }
 
 /* Case-study body */
 .case { max-width: 44rem; }
+/* Linked headings (demo anchors) clear the sticky header */
+.case h2[id] { scroll-margin-top: 5.5rem; }
 .case h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; margin: 3rem 0 1rem; letter-spacing: -0.01em; }
 .case > h3 { font-size: 1.15rem; line-height: 1.3; font-weight: 600; margin: 2.25rem 0 .75rem; }
 .case p { font-size: 1.0625rem; line-height: 1.7; margin: 0 0 1.1rem; color: #26262a; }

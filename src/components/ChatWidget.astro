@@ -11,6 +11,11 @@ const star = '16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.
     <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><polygon fill="#E8A33D" points={star} /></svg>
   </button>
 
+  <!-- One-time hint beside the launcher (see setupHint) -->
+  <div data-chat-hint hidden role="status" class="chat-hint fixed right-[5.25rem] bottom-[1.6rem] z-50 md:right-[5.75rem] md:bottom-[2.1rem]">
+    <button type="button" data-chat-hint-btn class="rounded-2xl rounded-br-sm border border-line bg-white px-4 py-2.5 text-left text-sm shadow-[0_12px_30px_-12px_rgba(11,11,12,.45)] hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron">Ask me about Hassan's work</button>
+  </div>
+
   <dialog data-chat-dialog aria-labelledby="chat-title" class="chat-panel">
     <div class="flex h-full flex-col">
       <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
@@ -60,6 +65,9 @@ const star = '16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.
   .chat-note { color: var(--color-mute); font-style: italic; }
   @media (prefers-reduced-motion: no-preference) { .chat-panel[open] { animation: chat-in .2s ease-out; } }
   @keyframes chat-in { from { opacity: 0; transform: translateY(12px); } }
+  /* With reduced motion the hint simply appears, without the slide */
+  @media (prefers-reduced-motion: no-preference) { .chat-hint:not([hidden]) { animation: chat-hint-in .35s ease-out; } }
+  @keyframes chat-hint-in { from { opacity: 0; transform: translateX(10px); } }
 </style>
 
 <script>
@@ -125,9 +133,13 @@ const star = '16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.
       input.focus();
     };
 
-    openBtn.onclick = () => { render(); dlg.showModal(); input.focus(); };
+    // Opened from the launcher or from any [data-chat-trigger] (e.g. the home "Ask about Hassan" tile); focus returns there
+    let opener: HTMLElement = openBtn;
+    const openChat = (from: HTMLElement) => { hideHint(); opener = from; render(); dlg.showModal(); input.focus(); };
+    openBtn.onclick = () => openChat(openBtn);
+    document.querySelectorAll<HTMLElement>('[data-chat-trigger]').forEach((b) => (b.onclick = () => openChat(b)));
     $('[data-chat-close]').onclick = () => dlg.close();
-    dlg.addEventListener('close', () => openBtn.focus({ preventScroll: true }));
+    dlg.addEventListener('close', () => (opener.isConnected ? opener : openBtn).focus({ preventScroll: true }));
     // Click on the backdrop (outside the panel) closes it
     dlg.addEventListener('click', (e) => {
       const r = dlg.getBoundingClientRect();
@@ -139,6 +151,32 @@ const star = '16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.
     input.oninput = () => (count.textContent = `${input.value.length}/500`);
     // Enter sends, Shift+Enter adds a new line
     input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } };
+
+    // One-time hint: ~4 s after the first page load, for 6 s; gone on click or Escape. Waits while the menu,
+    // the lightbox or the chat itself is open. Stored in localStorage so it never returns; if storage is
+    // blocked, a module flag still limits it to once per visit.
+    const hint = $('[data-chat-hint]');
+    function hideHint() { hint.hidden = true; document.removeEventListener('keydown', onHintKey); }
+    function onHintKey(e: KeyboardEvent) { if (e.key === 'Escape') hideHint(); }
+    $('[data-chat-hint-btn]').onclick = () => openChat(openBtn);
+    hintTimers.forEach(clearTimeout); hintTimers = [];
+    let seen = hintShown;
+    try { seen ||= localStorage.getItem(HINT_KEY) === '1'; } catch { /* storage blocked: rely on hintShown */ }
+    if (seen) return;
+    const blocked = () => !!document.getElementById('site-menu')?.classList.contains('open') || !!document.querySelector('dialog[open]');
+    const show = () => {
+      if (blocked()) { hintTimers.push(window.setTimeout(show, 1000)); return; }
+      hintShown = true;
+      try { localStorage.setItem(HINT_KEY, '1'); } catch { /* fine: hintShown covers this visit */ }
+      hint.hidden = false;
+      document.addEventListener('keydown', onHintKey);
+      hintTimers.push(window.setTimeout(hideHint, 6000));
+    };
+    hintTimers.push(window.setTimeout(show, 4000));
   }
+  const HINT_KEY = 'ask-hassan-hint-seen';
+  let hintShown = false;
+  let hintTimers: number[] = [];
   document.addEventListener('astro:page-load', setupChat);
+  document.addEventListener('astro:before-swap', () => { hintTimers.forEach(clearTimeout); hintTimers = []; });
 </script>

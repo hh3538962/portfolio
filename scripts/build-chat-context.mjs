@@ -44,6 +44,7 @@ const cases = fs.readdirSync(dir).filter((f) => f.endsWith('.mdx')).map((f) => {
   const keep = fm.split('\n').filter((l) => /^(title|kicker|note|role|org|period|summary|outcome|tags|metrics|links|  - )/.test(l)).join('\n');
   const text = body
     .replace(/^import .*$/gm, '')
+    .replace(/<h2[^>]*>(.*?)<\/h2>/g, '## $1')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     .replace(/<[A-Z][\s\S]*?\/>/g, '')
     .replace(/\n{3,}/g, '\n\n').trim();

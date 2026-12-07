@@ -10,6 +10,20 @@ import { experience } from '../data/experience';
 const projects = (await getCollection('projects', (p) => !p.data.draft && p.data.featured))
   .sort((a, b) => a.data.order - b.data.order);
 
+// "Try it yourself" tiles. Demo links come from each case study's `demo` anchor, so they can't drift apart.
+const all = await getCollection('projects', (p) => !p.data.draft);
+const demoHref = (anchor: string) => {
+  const p = all.find((x) => x.data.demo === anchor);
+  if (!p) throw new Error(`No published case study has demo: "${anchor}"`);
+  return `/work/${p.id}#${anchor}`;
+};
+const tryTiles = [
+  { label: 'FIKR · forecasting', title: 'Can you beat ARIMA?', text: "Pick a model and race it against a plain statistical baseline on Pakistan's stock market.", cta: 'Open the demo', href: demoHref('beat-arima') },
+  { label: 'GenImage · growth', title: 'Which growth lever matters?', text: 'Move the sliders on a funnel and see where the upside is.', cta: 'Open the demo', href: demoHref('growth-funnel') },
+  { label: 'Chat', title: 'Ask about Hassan', text: 'An AI guide that answers only from this site.', cta: 'Start a chat', href: '' },
+];
+const tileClass = 'group flex flex-col items-start rounded-2xl border border-line bg-white p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-saffron sm:p-7';
+
 const loop = [
   { k: 'Listen', t: 'Find where people drop off', b: 'At GenImage, traffic was growing but many visitors left without converting. The interesting question was not more traffic but why people left.' },
   { k: 'Think', t: 'Turn hunches into a test', b: 'In FIKR I set a plain ARIMA baseline first and made every complex model beat it under significance tests, not just on one lucky split.' },
@@ -79,6 +93,26 @@ const loop = [
     </div>
     <div class="mt-10 grid gap-5 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
       {projects.map((p, i) => <ProjectCard p={p} i={i} />)}
+    </div>
+
+    <!-- Try it yourself: the demos stay inside their case studies; these tiles only point to them -->
+    <div class="mt-20 md:mt-24" aria-labelledby="try-title">
+      <h3 id="try-title" class="text-2xl font-semibold tracking-tight sm:text-3xl">Try it yourself</h3>
+      <div class="mt-6 grid gap-5 md:grid-cols-3">
+        {tryTiles.map((t) => {
+          const inner = (
+            <>
+              <span class="font-mono text-xs uppercase tracking-widest text-mute">{t.label}</span>
+              <span class="mt-6 block text-xl font-semibold leading-tight tracking-tight">{t.title}</span>
+              <span class="mt-2 block text-mute">{t.text}</span>
+              <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium">{t.cta} <span class="grid h-8 w-8 place-items-center rounded-full border border-ink transition-colors group-hover:border-saffron group-hover:bg-saffron" aria-hidden="true">{t.href ? '↗' : '✦'}</span></span>
+            </>
+          );
+          return t.href
+            ? <a href={t.href} data-reveal class={tileClass}>{inner}</a>
+            : <button type="button" data-chat-trigger data-reveal class={tileClass}>{inner}</button>;
+        })}
+      </div>
     </div>
   </section>
 

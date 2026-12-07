@@ -20,6 +20,8 @@ const projects = defineCollection({
     order: z.number(),
     featured: z.boolean().default(true),
     draft: z.boolean().default(false),
+    // Anchor id of an interactive demo inside the case study: adds the card badge and the "Jump to" chip
+    demo: z.string().optional(),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
     gallery: z.array(z.object({ src: z.string(), alt: z.string() })).default([]),
   }),
