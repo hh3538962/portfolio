@@ -7,6 +7,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ChatWidget from '../components/ChatWidget.astro';
 
 interface Props { title?: string; description?: string; }
 const { title, description = 'Muhammad Hassan: business analytics student building product judgment from evidence. Case studies in growth, forecasting and open source.' } = Astro.props;
@@ -36,6 +37,7 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
     <Header />
     <main><slot /></main>
     <Footer />
+    <ChatWidget />
     <script>
       import gsap from 'gsap';
       import { ScrollTrigger } from 'gsap/ScrollTrigger';

@@ -1,0 +1,142 @@
+---
+// "Ask about Hassan": a round launcher bottom-right that opens a modal panel. History lives in sessionStorage only.
+// The panel is a native <dialog> opened with showModal(): focus stays inside and Escape closes it.
+// The launcher sits at z-50, below the mobile menu (z-60), the page curtain and any open dialog (the lightbox).
+const SUGGESTED = ['What did Hassan do at GenImage?', 'What did FIKR find?', 'Why is he interested in product management?'];
+const star = '16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.6,29 9.6,21.2 2,20.1 7.8,15 4.7,8 12.4,9.2';
+---
+<div data-chat>
+  <button type="button" data-chat-open aria-haspopup="dialog" aria-label="Ask about Hassan (chat assistant)"
+    class="fixed right-4 bottom-4 z-50 grid h-14 w-14 place-items-center rounded-full bg-ink shadow-[0_12px_30px_-10px_rgba(11,11,12,.6)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-saffron md:right-6 md:bottom-6">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><polygon fill="#E8A33D" points={star} /></svg>
+  </button>
+
+  <dialog data-chat-dialog aria-labelledby="chat-title" class="chat-panel">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <div class="flex items-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><polygon fill="#E8A33D" points={star} /></svg>
+          <h2 id="chat-title" class="text-base font-semibold">Ask about Hassan</h2>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" data-chat-clear class="rounded-full px-3 py-1.5 text-xs text-mute hover:text-ink">Clear</button>
+          <button type="button" data-chat-close aria-label="Close chat" class="grid h-9 w-9 place-items-center rounded-full border border-line hover:border-ink">✕</button>
+        </div>
+      </div>
+
+      <div data-chat-log role="log" aria-live="polite" aria-label="Conversation" class="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        <div class="chat-msg chat-bot">Hi! Ask me about Hassan's work, case studies or background. I answer from this site's content only.</div>
+      </div>
+
+      <div data-chat-suggest class="flex flex-wrap gap-2 px-4 pb-3">
+        {SUGGESTED.map((q) => <button type="button" class="rounded-full border border-line bg-white px-3 py-1.5 text-left text-[13px] hover:border-ink" data-q={q}>{q}</button>)}
+      </div>
+
+      <form data-chat-form class="border-t border-line px-4 pt-3 pb-3">
+        <label for="chat-input" class="sr-only">Your question</label>
+        <div class="flex items-end gap-2">
+          <textarea id="chat-input" data-chat-input rows="2" maxlength="500" placeholder="Ask a question…" aria-describedby="chat-count chat-note"
+            class="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-line bg-white px-3 py-2 text-[15px] focus:border-ink focus:outline-none"></textarea>
+          <button type="submit" data-chat-send class="h-11 shrink-0 rounded-full bg-ink px-4 text-sm font-medium text-paper hover:bg-lapis disabled:opacity-50">Send</button>
+        </div>
+        <div class="mt-1.5 flex justify-between gap-3 text-[11px] leading-snug text-mute">
+          <span id="chat-note">Answers come from this site's content, via Google Gemini. Don't share personal information.</span>
+          <span id="chat-count" data-chat-count class="shrink-0 font-mono" aria-live="off">0/500</span>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</div>
+
+<style is:global>
+  .chat-panel { margin: 0; padding: 0; border: 1px solid var(--color-line); border-radius: 1.25rem; background: var(--color-paper); color: var(--color-ink);
+    position: fixed; inset: auto .75rem .75rem .75rem; width: auto; height: min(36rem, calc(100dvh - 1.5rem)); max-height: none; max-width: none;
+    box-shadow: 0 24px 60px -20px rgba(11, 11, 12, .45); overflow: hidden; }
+  @media (min-width: 640px) { .chat-panel { inset: auto 1.5rem 1.5rem auto; width: 24rem; } }
+  .chat-panel::backdrop { background: rgb(11 11 12 / .25); }
+  .chat-msg { max-width: 88%; padding: .6rem .85rem; border-radius: 1rem; font-size: .9375rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chat-bot { background: #fff; border: 1px solid var(--color-line); border-bottom-left-radius: .35rem; }
+  .chat-user { margin-left: auto; background: var(--color-ink); color: var(--color-paper); border-bottom-right-radius: .35rem; }
+  .chat-note { color: var(--color-mute); font-style: italic; }
+  @media (prefers-reduced-motion: no-preference) { .chat-panel[open] { animation: chat-in .2s ease-out; } }
+  @keyframes chat-in { from { opacity: 0; transform: translateY(12px); } }
+</style>
+
+<script>
+  type Msg = { role: 'user' | 'model'; text: string };
+  const KEY = 'ask-hassan-v1';
+  const load = (): Msg[] => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch { return []; } };
+  const save = (h: Msg[]) => sessionStorage.setItem(KEY, JSON.stringify(h.slice(-30)));
+
+  function setupChat() {
+    const root = document.querySelector<HTMLElement>('[data-chat]');
+    if (!root) return;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const dlg = $<HTMLDialogElement>('[data-chat-dialog]');
+    const openBtn = $<HTMLButtonElement>('[data-chat-open]');
+    const log = $('[data-chat-log]'), suggest = $('[data-chat-suggest]');
+    const input = $<HTMLTextAreaElement>('[data-chat-input]'), send = $<HTMLButtonElement>('[data-chat-send]'), count = $('[data-chat-count]');
+    const greeting = log.firstElementChild!.cloneNode(true);
+    let busy = false;
+
+    const bubble = (cls: string, text: string) => {
+      const d = document.createElement('div');
+      d.className = `chat-msg ${cls}`;
+      d.textContent = text; // plain text only: replies are never rendered as HTML
+      log.append(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    };
+    const render = () => {
+      log.replaceChildren(greeting.cloneNode(true));
+      const h = load();
+      h.forEach((m) => bubble(m.role === 'user' ? 'chat-user' : 'chat-bot', m.text));
+      suggest.hidden = h.length > 0;
+    };
+
+    const ask = async (q: string) => {
+      q = q.trim();
+      if (!q || busy) return;
+      busy = true; send.disabled = true;
+      const h = load();
+      h.push({ role: 'user', text: q.slice(0, 500) });
+      save(h);
+      bubble('chat-user', q);
+      suggest.hidden = true;
+      input.value = ''; count.textContent = '0/500';
+      const wait = bubble('chat-bot chat-note', 'Thinking…');
+      try {
+        const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: h.slice(-9) }) });
+        const { reply } = await res.json();
+        wait.remove();
+        if (res.ok) { bubble('chat-bot', reply); h.push({ role: 'model', text: reply }); save(h); }
+        else {
+          bubble('chat-bot chat-note', reply || 'Sorry, something went wrong.');
+          h.pop(); save(h); // a refused question isn't kept as context for the next one
+        }
+      } catch {
+        wait.remove();
+        bubble('chat-bot chat-note', 'Could not reach the assistant. Check your connection and try again.');
+        h.pop(); save(h);
+      }
+      busy = false; send.disabled = false;
+      input.focus();
+    };
+
+    openBtn.onclick = () => { render(); dlg.showModal(); input.focus(); };
+    $('[data-chat-close]').onclick = () => dlg.close();
+    dlg.addEventListener('close', () => openBtn.focus({ preventScroll: true }));
+    // Click on the backdrop (outside the panel) closes it
+    dlg.addEventListener('click', (e) => {
+      const r = dlg.getBoundingClientRect();
+      if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlg.close();
+    });
+    $('[data-chat-clear]').onclick = () => { sessionStorage.removeItem(KEY); render(); input.focus(); };
+    suggest.onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-q]'); if (b) ask(b.dataset.q!); };
+    $<HTMLFormElement>('[data-chat-form]').onsubmit = (e) => { e.preventDefault(); ask(input.value); };
+    input.oninput = () => (count.textContent = `${input.value.length}/500`);
+    // Enter sends, Shift+Enter adds a new line
+    input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } };
+  }
+  document.addEventListener('astro:page-load', setupChat);
+</script>

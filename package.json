@@ -4,13 +4,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-chat-context.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/build-chat-context.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
     "@astrojs/react": "^4.0.0",
+    "@astrojs/vercel": "^8.2.11",
     "@fontsource-variable/geist": "^5.1.0",
     "@fontsource/geist-mono": "^5.1.0",
     "@fontsource/gulzar": "^5.1.0",
