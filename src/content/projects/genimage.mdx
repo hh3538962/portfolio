@@ -16,7 +16,8 @@ metrics:
 gallery: []
 ---
 
-import GenImageGallery from '../../components/GenImageGallery.astro';
+import CreativesGallery from '../../components/CreativesGallery.astro';
+import { genimage } from '../../data/galleries';
 
 ## Context
 
@@ -30,7 +31,7 @@ GenImage is an AI image generation app built by a small team in Islamabad. When 
 - **Market expansion.** The target list grew from Pakistan and the US to the US, Canada, the UK, Ireland, Germany, France, Australia, New Zealand and Pakistan. The logic was simple: tier-one markets pay more per user, even though each click costs more.
 - **SEO** for the product site.
 
-<GenImageGallery />
+<CreativesGallery groups={genimage} />
 
 ## What the data showed
 

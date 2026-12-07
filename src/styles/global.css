@@ -98,7 +98,7 @@ body { min-height: 100dvh; }
 .menu.open .menu-body { opacity: 1; transition-delay: .4s; }
 @media (min-width: 768px) { .menu { display: none; } }
 
-/* GenImage gallery lightbox (GenImageGallery.astro) */
+/* Case-study gallery lightbox (CreativesGallery.astro) */
 dialog.lightbox::backdrop { background: rgb(11 11 12 / .94); }
 
 /* Wider than the case-study text on desktop, centred on the page (cqw = the <article> width, scrollbar excluded) */
