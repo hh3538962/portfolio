@@ -1,18 +1,60 @@
-// Add a `note` (one or two sentences, in your own words) to show it on the page.
+// Each entry: name, a one-line role, a note in your own words, and one link (work = link label).
 // Set show:false to hide an entry without deleting it.
 export const influences = [
   {
     show: true,
     name: 'Paul Graham',
+    role: 'Co-founder of Y Combinator, essayist',
+    note: "His essays taught me how startups actually think: start small, talk to users, and do things that don't scale.",
     work: 'Essays',
-    url: 'https://paulgraham.com/articles.html',
-    note: '',
+    url: 'https://www.paulgraham.com/articles.html',
   },
   {
-    show: false,
+    show: true,
     name: 'Peter Thiel',
+    role: 'Co-founder of PayPal and Palantir, author of Zero to One',
+    note: 'Zero to One changed how I look at products: build something new instead of copying, and ask what important truth few people agree with you on.',
     work: 'Zero to One',
-    url: 'https://en.wikipedia.org/wiki/Zero_to_One',
-    note: '',
+    url: 'https://www.penguinrandomhouse.com/books/234730/zero-to-one-by-peter-thiel-with-blake-masters/',
+  },
+  {
+    show: true,
+    name: 'Lex Fridman',
+    role: 'MIT research scientist, host of the Lex Fridman Podcast',
+    note: 'I once listened to one of his episodes for eight hours straight. His long conversations got me thinking about AI, science and big questions far beyond my coursework.',
+    work: 'Podcast',
+    url: 'https://lexfridman.com/podcast/',
+  },
+  {
+    show: true,
+    name: 'Demis Hassabis',
+    role: 'Co-founder and CEO of Google DeepMind',
+    note: "What his team built at DeepMind, like AlphaFold, showed me how far AI can go when it's aimed at a real scientific problem.",
+    work: 'Google DeepMind',
+    url: 'https://deepmind.google/',
+  },
+  {
+    show: true,
+    name: 'Andrew Huberman',
+    role: 'Stanford neuroscientist, host of Huberman Lab',
+    note: 'He turned a passing interest in neuroscience into a real one: how the brain, habits and stress shape the way people think and act.',
+    work: 'Huberman Lab',
+    url: 'https://www.hubermanlab.com',
+  },
+  {
+    show: true,
+    name: 'Syed Muzamil Hasan Zaidi',
+    role: 'Founder and host of Thought Behind Things (TBT), FAST-NUCES graduate',
+    note: 'TBT showed me Pakistani founders and operators talking seriously about business, tech and the economy, and that someone from FAST could build something like that from here.',
+    work: 'Thought Behind Things',
+    url: 'https://www.muzamilhasan.com',
+  },
+  {
+    show: true,
+    name: 'Dr. Zeeshan Usmani',
+    role: 'Data scientist, author and educator',
+    note: 'His YouTube channel and books made data science and a career in tech feel within reach for students in Pakistan like me.',
+    work: 'Website',
+    url: 'https://www.zeeshanusmani.com/',
   },
 ];
