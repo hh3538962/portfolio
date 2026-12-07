@@ -7,19 +7,78 @@ const links = [
   { href: '/about', label: 'About' },
   { href: '/#contact', label: 'Contact', desktop: true },
 ];
+const menuLinks = [...links.filter((l) => !l.desktop), ...(hasCv ? [{ href: `/${cvFile}`, label: 'CV ↓' }] : [])];
 ---
 <header class="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
     <a href="/" class="whitespace-nowrap font-mono text-sm tracking-tight" aria-label="Home">
-      <span class="text-saffron">✦</span> muhammad hassan
+      <span class="text-saffron">✦</span> <span class="md:hidden">Muhammad Hassan</span><span class="hidden md:inline">muhammad hassan</span>
     </a>
-    <nav class="flex items-center gap-3 text-[13px] sm:gap-5 sm:text-sm">
+    <nav class="hidden items-center gap-5 text-sm md:flex">
       {links.map((l) => (
-        <a href={l.href} class:list={['hover:text-lapis transition-colors', (l as any).desktop && 'hidden sm:inline', path.startsWith(l.href) && l.href !== '/#contact' ? 'underline decoration-saffron decoration-2 underline-offset-8' : '']}>{l.label}</a>
+        <a href={l.href} class:list={['hover:text-lapis transition-colors', path.startsWith(l.href) && l.href !== '/#contact' ? 'underline decoration-saffron decoration-2 underline-offset-8' : '']}>{l.label}</a>
       ))}
       {hasCv && (
         <a href={`/${cvFile}`} class="rounded-full border border-ink px-3.5 py-1.5 text-xs font-medium hover:bg-ink hover:text-paper transition-colors">CV ↓</a>
       )}
     </nav>
+    <button type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" class="rounded-full border border-ink px-4 py-1.5 text-xs font-medium md:hidden">Menu</button>
   </div>
 </header>
+<!-- Outside the header: its backdrop blur would trap a fixed overlay inside it -->
+<div id="site-menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="menu-layer" style="background:#E8A33D"></div>
+  <div class="menu-layer" style="background:#C2452D"></div>
+  <div class="menu-layer" style="background:#0B0B0C"></div>
+  <div class="menu-body flex flex-col px-5 py-3.5 text-paper">
+    <div class="flex items-center justify-between">
+      <span class="font-mono text-sm"><span class="text-saffron">✦</span> Muhammad Hassan</span>
+      <button type="button" data-menu-close class="rounded-full border border-paper px-4 py-1.5 text-xs font-medium">Close</button>
+    </div>
+    <nav class="mt-auto mb-16 flex flex-col gap-3" aria-label="Main">
+      {menuLinks.map((l) => (
+        <a href={l.href} class:list={['text-5xl font-semibold tracking-tight', path.startsWith(l.href) && 'text-saffron']}>{l.label}</a>
+      ))}
+    </nav>
+  </div>
+</div>
+
+<script>
+  function setup() {
+    const menu = document.getElementById('site-menu');
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+    if (!menu || !openBtn) return;
+    const focusables = () => Array.from(menu.querySelectorAll<HTMLElement>('a, button'));
+    const isOpen = () => menu.classList.contains('open');
+
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return close();
+      if (e.key !== 'Tab') return;
+      // Keep Tab inside the open menu
+      const f = focusables(), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    function open() {
+      menu!.classList.add('open');
+      openBtn!.setAttribute('aria-expanded', 'true');
+      document.documentElement.style.overflow = 'hidden';
+      document.addEventListener('keydown', keys);
+      menu!.querySelector<HTMLElement>('[data-menu-close]')!.focus();
+    }
+    function close() {
+      if (!isOpen()) return;
+      menu!.classList.remove('open');
+      openBtn!.setAttribute('aria-expanded', 'false');
+      document.documentElement.style.overflow = '';
+      document.removeEventListener('keydown', keys);
+      openBtn!.focus({ preventScroll: true });
+    }
+    openBtn.onclick = open;
+    menu.querySelector<HTMLElement>('[data-menu-close]')!.onclick = close;
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  }
+  document.addEventListener('astro:page-load', setup);
+  // A new page brings a fresh header; never carry a scroll lock over to it
+  document.addEventListener('astro:before-swap', () => (document.documentElement.style.overflow = ''));
+</script>

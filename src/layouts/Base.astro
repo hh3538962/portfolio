@@ -41,6 +41,7 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
       gsap.registerPlugin(ScrollTrigger);
 
+      let cardObserver: IntersectionObserver | undefined;
       function init() {
         ScrollTrigger.getAll().forEach((t) => t.kill());
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,6 +58,23 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
             };
           });
         });
+
+        // Touch screens have no hover: light the case card nearest the centre, or the one tapped
+        cardObserver?.disconnect();
+        if (window.matchMedia('(hover: none)').matches) {
+          const cards = document.querySelectorAll<HTMLElement>('[data-card]');
+          const activate = (card: HTMLElement) => cards.forEach((c) => c.classList.toggle('is-active', c === card));
+          cardObserver = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) activate(e.target as HTMLElement);
+              else e.target.classList.remove('is-active');
+            });
+          }, { rootMargin: '-45% 0px -45% 0px' }); // a thin band across the middle of the screen
+          cards.forEach((c) => {
+            cardObserver!.observe(c);
+            c.addEventListener('pointerdown', () => activate(c));
+          });
+        }
 
         if (reduce) return;
 

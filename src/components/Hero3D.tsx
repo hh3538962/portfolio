@@ -1,16 +1,25 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 
-// Light gate: the 3D code only downloads on desktop, with motion allowed.
-// Phones and reduced-motion users keep the SVG star poster.
+// Light gate: the 3D code downloads after first paint on every screen size.
+// The SVG star poster stays for reduced motion, Save-Data, no WebGL or low-memory devices.
 const HeroScene = lazy(() => import('./HeroScene'));
+
+function webglOk() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 
 export default function Hero3D() {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const small = window.matchMedia('(max-width: 768px)').matches;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = (navigator as any).connection?.saveData;
-    setOn(!small && !reduce && !saveData);
+    const mem = (navigator as any).deviceMemory; // undefined on Safari/Firefox: treat as enough
+    setOn(!reduce && !saveData && !(mem < 4) && webglOk());
   }, []);
   useEffect(() => {
     document.documentElement.toggleAttribute('data-hero3d', on);

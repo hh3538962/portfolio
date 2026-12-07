@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 function starShape(R: number, n = 8, q = 3) {
@@ -52,21 +52,56 @@ function Scene() {
   const hover = useRef(0);
   const target = useRef(0);
   const spin = useRef(0);
+  // Touch screens tilt with a finger drag or by tilting the phone; a mouse uses the pointer as before
+  const tilt = useRef({ x: 0, y: 0 });
+  const touch = useRef(false);
   useEffect(() => {
-    const el = document.querySelector('[data-hero-stage]');
-    const on = () => (target.current = 1), off = () => (target.current = 0);
-    el?.addEventListener('pointerenter', on); el?.addEventListener('pointerleave', off);
-    return () => { el?.removeEventListener('pointerenter', on); el?.removeEventListener('pointerleave', off); };
+    const el = document.querySelector<HTMLElement>('[data-hero-stage]');
+    if (!el) return;
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+    let dragging = false;
+    const on = () => (target.current = 1);
+    const off = () => { target.current = 0; dragging = false; };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return;
+      touch.current = dragging = true;
+      const r = el.getBoundingClientRect();
+      tilt.current.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1);
+      tilt.current.y = clamp(1 - ((e.clientY - r.top) / r.height) * 2);
+    };
+    const orient = (e: DeviceOrientationEvent) => {
+      if (dragging || e.gamma == null || e.beta == null) return;
+      touch.current = true;
+      tilt.current.x = clamp(e.gamma / 35);
+      tilt.current.y = clamp((45 - e.beta) / 35); // a phone is usually held at about 45 degrees
+    };
+    const D = (window as any).DeviceOrientationEvent;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    // iOS only gives motion data after a tap asks for it; other phones send it straight away
+    const ask = () => D.requestPermission().then((s: string) => s === 'granted' && window.addEventListener('deviceorientation', orient)).catch(() => {});
+    if (coarse && D?.requestPermission) el.addEventListener('pointerup', ask, { once: true });
+    else if (coarse && D) window.addEventListener('deviceorientation', orient);
+    el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off);
+    el.addEventListener('pointercancel', off); el.addEventListener('pointermove', move);
+    return () => {
+      el.removeEventListener('pointerenter', on); el.removeEventListener('pointerleave', off);
+      el.removeEventListener('pointercancel', off); el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', ask);
+      window.removeEventListener('deviceorientation', orient);
+    };
   }, []);
-  useFrame((state, delta) => {
+  useFrame((state, dt) => {
+    const delta = Math.min(dt, 0.1); // no jump after a pause off screen
     hover.current = THREE.MathUtils.lerp(hover.current, target.current, 0.06);
     // Scroll: the star spins faster, tilts and sinks away as you leave the hero
     const p = Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
     spin.current += delta * (0.1 + p * 1.4);
+    const px = touch.current ? tilt.current.x : state.pointer.x;
+    const py = touch.current ? tilt.current.y : state.pointer.y;
     const t = g.current;
     t.rotation.z = spin.current;
-    t.rotation.x = THREE.MathUtils.lerp(t.rotation.x, -state.pointer.y * 0.45 + p * 0.9 + hover.current * 0.7, 0.06);
-    t.rotation.y = THREE.MathUtils.lerp(t.rotation.y, state.pointer.x * 0.55 - hover.current * 0.5, 0.06);
+    t.rotation.x = THREE.MathUtils.lerp(t.rotation.x, -py * 0.45 + p * 0.9 + hover.current * 0.7, 0.06);
+    t.rotation.y = THREE.MathUtils.lerp(t.rotation.y, px * 0.55 - hover.current * 0.5, 0.06);
     t.position.y = -p * 1.6;
     t.scale.setScalar(1 - p * 0.35);
   });
@@ -81,8 +116,17 @@ function Scene() {
 }
 
 export default function HeroScene() {
+  // Stop drawing while the star is off screen
+  const [live, setLive] = useState(true);
+  useEffect(() => {
+    const el = document.querySelector('[data-hero-stage]');
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6.2], fov: 38 }} gl={{ antialias: true, alpha: true }}>
+    <Canvas frameloop={live ? 'always' : 'never'} dpr={[1, 2]} camera={{ position: [0, 0, 6.2], fov: 38 }} gl={{ antialias: true, alpha: true }}>
       <hemisphereLight args={['#fff7e6', '#1F3A93', 0.9]} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
       <directionalLight position={[-4, -2, 2]} intensity={0.6} color="#9fb4ff" />
