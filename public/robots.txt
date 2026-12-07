@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muhammad-hassan-ubaid.vercel.app/sitemap-index.xml

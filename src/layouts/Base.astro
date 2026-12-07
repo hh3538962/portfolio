@@ -8,10 +8,13 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ChatWidget from '../components/ChatWidget.astro';
+import Analytics from '@vercel/analytics/astro';
 
-interface Props { title?: string; description?: string; }
-const { title, description = 'Muhammad Hassan: business analytics student building product judgment from evidence. Case studies in growth, forecasting and open source.' } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; }
+const { title, description = 'Muhammad Hassan: business analytics student building product judgment from evidence. Case studies in growth, forecasting and open source.', image = '/og/default.png' } = Astro.props;
 const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product management and business analytics';
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -20,8 +23,21 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#FAFAF7" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Muhammad Hassan" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ? `Case study by Muhammad Hassan: ${title}` : 'Muhammad Hassan: Product, Growth, Data'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon fill='%23E8A33D' points='16,2 19.6,9.2 27.3,8 24.2,15 30,20.1 22.4,21.2 21.4,29 16,23.4 10.6,29 9.6,21.2 2,20.1 7.8,15 4.7,8 12.4,9.2'/%3E%3C/svg%3E" />
     <title>{full}</title>
     <ClientRouter />
@@ -38,6 +54,7 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
     <main><slot /></main>
     <Footer />
     <ChatWidget />
+    <Analytics />
     <script>
       import gsap from 'gsap';
       import { ScrollTrigger } from 'gsap/ScrollTrigger';

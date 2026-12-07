@@ -22,7 +22,8 @@ const tryTiles = [
   { label: 'GenImage · growth', title: 'Which growth lever matters?', text: 'Move the sliders on a funnel and see where the upside is.', cta: 'Open the demo', href: demoHref('growth-funnel') },
   { label: 'Chat', title: 'Ask about Hassan', text: 'An AI guide that answers only from this site.', cta: 'Start a chat', href: '' },
 ];
-const tileClass = 'group flex flex-col items-start rounded-2xl border border-line bg-white p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-saffron sm:p-7';
+const markets = ['Pakistan', 'United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Australia', 'New Zealand'];
+const tileClass ='group flex flex-col items-start rounded-2xl border border-line bg-white p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_40px_-20px_rgba(11,11,12,.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-saffron sm:p-7';
 
 const loop = [
   { k: 'Listen', t: 'Find where people drop off', b: 'At GenImage, traffic was growing but many visitors left without converting. The interesting question was not more traffic but why people left.' },
@@ -61,11 +62,12 @@ const loop = [
   </section>
 
   <!-- MARKETS TICKER -->
-  <div class="overflow-hidden border-y border-line bg-ink py-3 text-paper" aria-label="Markets I've worked on">
+  <div class="overflow-hidden border-y border-line bg-ink py-3 text-paper">
+    <p class="sr-only">Markets I've worked on: {markets.join(', ')}.</p>
     <div class="marquee font-mono text-xs uppercase tracking-[.25em]">
       {[0, 1].map(() => (
         <div class="flex shrink-0 items-center" aria-hidden="true">
-          {['Pakistan', 'United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Australia', 'New Zealand'].map((m) => (
+          {markets.map((m) => (
             <span class="flex items-center px-6">{m}<span class="ml-12 text-saffron">✦</span></span>
           ))}
         </div>

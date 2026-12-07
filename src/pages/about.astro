@@ -61,7 +61,7 @@ const fmt = (t: string) => t
           <div data-slide={flip ? 'right' : 'left'} class:list={['grid gap-4', c.photos.length > 1 && 'grid-cols-2', flip && 'md:order-2']}>
             {c.photos.map((p) => (
               <figure>
-                <Image src={p.src} alt={p.alt} widths={c.photos.length > 1 ? [300, 520] : [420, 640, 900]} sizes={c.photos.length > 1 ? '(min-width: 768px) 260px, 45vw' : '(min-width: 768px) 520px, 90vw'} format="webp" quality={75} class:list={['w-full rounded-2xl object-cover', c.photos.length > 1 ? 'aspect-[3/4]' : 'aspect-[4/5]', p.src === lamp && 'object-top']} />
+                <Image src={p.src} alt={p.alt} widths={c.photos.length > 1 ? [300, 360, 520] : [420, 640, 720, 900]} sizes={c.photos.length > 1 ? '(min-width: 768px) 260px, 45vw' : '(min-width: 768px) 520px, 90vw'} format="webp" quality={75} class:list={['w-full rounded-2xl object-cover', c.photos.length > 1 ? 'aspect-[3/4]' : 'aspect-[4/5]', p.src === lamp && 'object-top']} />
                 <figcaption class="mt-3 font-mono text-xs text-mute">{p.place}</figcaption>
               </figure>
             ))}

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import fs from 'node:fs';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
@@ -9,8 +10,10 @@ export async function getStaticPaths() {
 const { p, next } = Astro.props;
 const d = p.data;
 const { Content } = await render(p);
+// Per-case-study social image from `npm run og`; falls back to the site image until it is generated
+const ogImage = fs.existsSync(`${process.cwd()}/public/og/${p.id}.png`) ? `/og/${p.id}.png` : undefined;
 ---
-<Base title={d.title} description={d.summary}>
+<Base title={d.title} description={d.summary} image={ogImage}>
   <!-- inline-size container: lets wide blocks like the GenImage gallery size against the page, not the text column -->
   <article class="[container-type:inline-size]">
     <header class="relative overflow-hidden border-b border-line">
