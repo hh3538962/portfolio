@@ -1,13 +1,78 @@
 ---
 import { site } from '../data/site';
+// Small {8/3} star, same geometry as StarPoster
+const star = Array.from({ length: 16 }, (_, i) => {
+  const R = 15, r = (R * Math.cos((3 * Math.PI) / 8)) / Math.cos((2 * Math.PI) / 8);
+  const a = -Math.PI / 2 + (i * Math.PI) / 8, d = i % 2 ? r : R;
+  return `${(16 + d * Math.cos(a)).toFixed(2)},${(16 + d * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
 ---
-<footer class="border-t border-line mt-24">
-  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-mute sm:flex-row sm:items-center sm:justify-between">
-    <p>© {new Date().getFullYear()} {site.name}. {site.location}.</p>
-    <p class="flex gap-5">
-      <a class="hover:text-ink" href={site.linkedin} rel="noopener">LinkedIn</a>
-      <a class="hover:text-ink" href={site.github} rel="noopener">GitHub</a>
-      <a class="hover:text-ink" href={`mailto:${site.email}`}>Email</a>
+<footer class="relative isolate mt-24 overflow-hidden bg-linear-to-b from-lapis to-ink text-paper/80">
+  <div class="jaali-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+  <canvas data-ripple class="pointer-events-none absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
+  <div class="mx-auto flex max-w-6xl flex-col items-center px-5 pt-20 pb-10 text-center md:pt-28">
+    <p lang="ur" dir="rtl" class="urdu text-6xl text-saffron md:text-8xl">{site.urduName}</p>
+    <svg class="mt-6 h-6 w-6" viewBox="0 0 32 32" aria-hidden="true"><polygon points={star} fill="#E8A33D" /></svg>
+    <p class="mt-8 flex gap-6 text-sm">
+      <a class="transition-colors hover:text-saffron" href={site.linkedin} rel="noopener">LinkedIn</a>
+      <a class="transition-colors hover:text-saffron" href={site.github} rel="noopener">GitHub</a>
+      <a class="transition-colors hover:text-saffron" href={`mailto:${site.email}`}>Email</a>
     </p>
+    <p class="mt-12 font-mono text-xs text-paper/60">© {new Date().getFullYear()} {site.name}. {site.location}.</p>
   </div>
 </footer>
+
+<script>
+  // Desktop-only water ripple: a small height-field simulation drawn as light and shade.
+  // Runs at 1/4 resolution, stops when the water is still or the footer is off screen.
+  let io: IntersectionObserver | undefined, ro: ResizeObserver | undefined;
+  function ripple() {
+    io?.disconnect(); ro?.disconnect();
+    const cv = document.querySelector<HTMLCanvasElement>('[data-ripple]');
+    const footer = cv?.parentElement;
+    if (!cv || !footer) return;
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const S = 4;
+    let w = 0, h = 0, a = new Float32Array(0), b = a, img: ImageData;
+    const size = () => {
+      w = Math.max(3, Math.ceil(cv.clientWidth / S)); h = Math.max(3, Math.ceil(cv.clientHeight / S));
+      cv.width = w; cv.height = h;
+      a = new Float32Array(w * h); b = new Float32Array(w * h); img = ctx.createImageData(w, h);
+    };
+    size();
+    let visible = false, raf = 0;
+    const step = () => {
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        b[i] = ((a[i - 1] + a[i + 1] + a[i - w] + a[i + w]) / 2 - b[i]) * 0.965;
+      }
+      [a, b] = [b, a];
+      const d = img.data;
+      let energy = 0;
+      for (let i = w; i < w * (h - 1); i++) {
+        const s = a[i - 1] - a[i + 1] + a[i - w] - a[i + w];
+        energy += Math.abs(s);
+        const o = i * 4, v = s > 0 ? 250 : 11;
+        d[o] = v; d[o + 1] = v; d[o + 2] = s > 0 ? 247 : 12;
+        d[o + 3] = Math.min(Math.abs(s) * 2.5, 60);
+      }
+      ctx.putImageData(img, 0, 0);
+      raf = visible && energy > 1 ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => { if (!raf && visible) raf = requestAnimationFrame(step); };
+    footer.onpointermove = (e) => {
+      const r = cv.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / S) | 0, y = ((e.clientY - r.top) / S) | 0;
+      // A soft 3x3 drop; a single-cell drop leaves a grainy trail
+      if (x > 2 && y > 2 && x < w - 3 && y < h - 3) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) a[(y + j) * w + x + k] = j || k ? 24 : 40;
+      wake();
+    };
+    ro = new ResizeObserver(size);
+    ro.observe(cv);
+    io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); });
+    io.observe(cv);
+  }
+  document.addEventListener('astro:page-load', ripple);
+</script>

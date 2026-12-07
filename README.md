@@ -27,7 +27,7 @@ If a field is wrong, the build stops and tells you which one, so a typo can't br
 | Experience list on the home page | `src/data/experience.ts` |
 | Influences (Paul Graham, etc.) | `src/data/influences.ts`: add a `note` in your own words |
 | CV download button | drop `Muhammad-Hassan-CV.pdf` into `public/`; the button appears on its own |
-| Your photo | `public/images/hassan.jpg` |
+| About page photos and captions | `src/assets/about/` (images) and `src/pages/about.astro` (chapters) |
 | Colours and fonts | `src/styles/global.css` (the `@theme` block) |
 
 ## Deploy free on Vercel

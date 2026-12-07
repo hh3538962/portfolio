@@ -9,8 +9,8 @@ const links = [
 ];
 const menuLinks = [...links.filter((l) => !l.desktop), ...(hasCv ? [{ href: `/${cvFile}`, label: 'CV ↓' }] : [])];
 ---
-<header class="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+<header class="site-header sticky top-0 z-40">
+  <div class="site-header-row mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
     <a href="/" class="whitespace-nowrap font-mono text-sm tracking-tight" aria-label="Home">
       <span class="text-saffron">✦</span> <span class="md:hidden">Muhammad Hassan</span><span class="hidden md:inline">muhammad hassan</span>
     </a>
@@ -24,6 +24,7 @@ const menuLinks = [...links.filter((l) => !l.desktop), ...(hasCv ? [{ href: `/${
     </nav>
     <button type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" class="rounded-full border border-ink px-4 py-1.5 text-xs font-medium md:hidden">Menu</button>
   </div>
+  <span class="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-saffron" aria-hidden="true"></span>
 </header>
 <!-- Outside the header: its backdrop blur would trap a fixed overlay inside it -->
 <div id="site-menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu">
@@ -79,6 +80,16 @@ const menuLinks = [...links.filter((l) => !l.desktop), ...(hasCv ? [{ href: `/${
     menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
   }
   document.addEventListener('astro:page-load', setup);
+
+  // Frosted header after 40px of scroll, and the saffron reading-progress line
+  const root = document.documentElement;
+  function onScroll() {
+    root.toggleAttribute('data-scrolled', scrollY > 40);
+    const max = root.scrollHeight - innerHeight;
+    root.style.setProperty('--scroll', String(max > 0 ? Math.min(scrollY / max, 1) : 0));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('astro:page-load', onScroll);
   // A new page brings a fresh header; never carry a scroll lock over to it
   document.addEventListener('astro:before-swap', () => (document.documentElement.style.overflow = ''));
 </script>

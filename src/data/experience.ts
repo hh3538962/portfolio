@@ -4,7 +4,7 @@ export const experience = [
   { org: 'flyrankAI', role: 'AI Marketing Intern', period: 'Jul – Oct 2026', note: '' },
   { org: 'GenImage', role: 'Product & Growth Intern', period: 'Mar – May 2026', note: '' },
   { org: 'JOBSTERx', role: 'Brand Ambassador', period: 'Feb – Aug 2026', note: '' },
-  { org: 'Aden (Y Combinator W20)', role: 'Open-Source Contributor', period: 'Feb – Mar 2026', note: 'remote, San Francisco' },
+  { org: 'Aden (Y Combinator-backed)', role: 'Open-Source Contributor', period: 'Feb – Mar 2026', note: 'remote, San Francisco' },
   { org: "K&M's Private Limited", role: 'Marketing Intern', period: '', note: '' },
   { org: 'Pakistan Pavilion', role: 'Data Analyst', period: '', note: '' },
   { org: 'Tecna', role: 'Web Designer', period: '', note: '' },

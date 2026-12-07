@@ -41,6 +41,45 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
       gsap.registerPlugin(ScrollTrigger);
 
+      // Shape the About path from where the chapters actually sit: down the middle gutter on desktop,
+      // down the left edge on phones, swinging left then right between chapters.
+      function buildStory() {
+        const story = document.querySelector<HTMLElement>('[data-story]');
+        const svg = story?.querySelector<SVGSVGElement>('[data-story-svg]');
+        const path = svg?.querySelector<SVGPathElement>('[data-story-path]');
+        if (!story || !svg || !path) return null;
+        const W = story.clientWidth, H = story.scrollHeight;
+        const wide = window.matchMedia('(min-width: 768px)').matches;
+        const cx = wide ? W / 2 : 12, amp = wide ? 40 : 9;
+        const ys = Array.from(story.querySelectorAll<HTMLElement>('[data-chapter]')).map((c) => c.offsetTop + c.offsetHeight / 2);
+        let py = 0, d = `M ${cx} 0`;
+        ys.forEach((y, i) => {
+          const s = i % 2 ? -amp : amp;
+          d += ` C ${cx + s} ${py + (y - py) / 3}, ${cx + s} ${py + (2 * (y - py)) / 3}, ${cx} ${y}`;
+          py = y;
+        });
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        path.setAttribute('d', d);
+        return path;
+      }
+      // Path draw tied to scroll; rebuilt when the width changes (phones fire resize when the URL bar hides)
+      let pathTween: gsap.core.Tween | undefined, storyWidth = 0;
+      function story(reduce: boolean) {
+        pathTween?.scrollTrigger?.kill(); pathTween?.kill();
+        const path = buildStory();
+        storyWidth = window.innerWidth;
+        if (!path || reduce) return;
+        const len = path.getTotalLength();
+        pathTween = gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, {
+          strokeDashoffset: 0, ease: 'none',
+          scrollTrigger: { trigger: '[data-story]', start: 'top 60%', end: 'bottom 70%', scrub: true },
+        });
+      }
+      window.addEventListener('resize', () => {
+        if (!document.querySelector('[data-story]') || window.innerWidth === storyWidth) return;
+        story(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      });
+
       let cardObserver: IntersectionObserver | undefined;
       function init() {
         ScrollTrigger.getAll().forEach((t) => t.kill());
@@ -76,7 +115,16 @@ const full = title ? `${title} | Muhammad Hassan` : 'Muhammad Hassan | Product m
           });
         }
 
+        story(reduce);
         if (reduce) return;
+
+        // About story: photos slide in from their side
+        gsap.utils.toArray<HTMLElement>('[data-slide]').forEach((el) => {
+          gsap.fromTo(el, { x: el.dataset.slide === 'right' ? 60 : -60, opacity: 0 }, {
+            x: 0, opacity: 1, duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+          });
+        });
 
         // Headline lines rise out of a mask on load
         gsap.from('[data-lines] .line-mask > span', { yPercent: 110, duration: 1, ease: 'power4.out', stagger: 0.09, delay: 0.1 });
